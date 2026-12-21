@@ -25,7 +25,7 @@ export function CandleToggle({ theme, onToggle }: CandleToggleProps) {
           ? 'Return to Candlelight Parchment'
           : 'Enter the Midnight Library'
       }
-      className="group relative inline-flex h-9 items-center gap-2 rounded-full border border-[var(--ribbon-border)] bg-[#1d1712]/70 px-2.5 text-[var(--ribbon-text)] transition-colors duration-300 hover:border-[var(--gold-accent)] hover:bg-[#2a2118]/90 cursor-pointer"
+      className="group relative inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--ribbon-border)] bg-[#1d1712]/78 px-2.5 text-[var(--ribbon-text)] transition-colors duration-300 hover:border-[var(--gold-accent)] hover:bg-[#2a2118]/90 md:h-9 md:min-w-0 cursor-pointer"
     >
       {/* Ambient candle halo */}
       <span

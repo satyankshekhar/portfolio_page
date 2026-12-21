@@ -61,7 +61,7 @@ export function ChapterOneFolio({
           {/* Left Page: Monogram/Silhouette, Bio & Motto Box */}
           <section
             aria-label="About Satyank Shekhar"
-            className="flex flex-col justify-between p-6 sm:p-9 lg:min-h-[620px] lg:p-11 lg:pr-9"
+            className="flex flex-col justify-between p-5 md:p-9 lg:min-h-[620px] lg:p-11 lg:pr-9"
           >
             <div>
               <div className="flex items-start justify-between gap-2 border-b border-[var(--gold-hairline)]/65 pb-3">
@@ -195,7 +195,7 @@ export function ChapterOneFolio({
           {/* Right Page: Education Timeline + Dotted Journey Map */}
           <section
             aria-label="Education timeline and journey map"
-            className="flex flex-col justify-between p-6 sm:p-9 lg:min-h-[620px] lg:p-11 lg:pl-9"
+            className="flex flex-col justify-between p-5 md:p-9 lg:min-h-[620px] lg:p-11 lg:pl-9"
           >
             <div>
               <div className="flex items-start justify-between gap-2 border-b border-[var(--gold-hairline)]/65 pb-3">
@@ -278,7 +278,7 @@ export function ChapterOneFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -290,7 +290,7 @@ export function ChapterOneFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
-            className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

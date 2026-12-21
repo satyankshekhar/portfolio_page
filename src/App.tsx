@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { CHAPTER_ORDER } from './data/chapters';
 import { useCodexStorage } from './hooks/useCodexStorage';
 import type { ChapterId, PlayableChapterId } from './types/codex';
+import {
+  FLIP_DURATION_MS,
+  type FlipTransition,
+} from './components/BookPageFlipStage';
 import { ManuscriptViewer } from './components/ManuscriptViewer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProgressBookmark } from './components/ProgressBookmark';
@@ -23,35 +27,85 @@ export default function App() {
 
   const [activeChapter, setActiveChapter] = useState<ChapterId>('cover');
   const [isCoverSealed, setIsCoverSealed] = useState<boolean>(true);
-  const [direction, setDirection] = useState<number>(1);
+  const [flip, setFlip] = useState<FlipTransition | null>(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+
+  const isFlippingRef = useRef(false);
+  const flipIdRef = useRef(0);
+  const flipTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current !== null) {
+        window.clearTimeout(flipTimerRef.current);
+      }
+    };
+  }, []);
 
   const navigateTo = useCallback(
     (nextChapter: ChapterId) => {
-      setIsCoverSealed(false);
-      setActiveChapter((current) => {
-        if (current === nextChapter) return current;
-        const currIdx = CHAPTER_ORDER.indexOf(current);
-        const nextIdx = CHAPTER_ORDER.indexOf(nextChapter);
-        setDirection(nextIdx >= currIdx ? 1 : -1);
-        return nextChapter;
-      });
-      recordChapterVisit(nextChapter);
+      // Lock rapid double-clicks / swipes while a 3D flip is running
+      if (isFlippingRef.current) return;
+
+      const wasSealed = isCoverSealed && activeChapter === 'cover';
+      if (!wasSealed && nextChapter === activeChapter) return;
+
       dismissReturnToast(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      recordChapterVisit(nextChapter);
+      setIsCoverSealed(false);
+
+      // Opening straight from the sealed leather cover swaps directly without slicing the cover
+      if (wasSealed) {
+        setActiveChapter(nextChapter);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      const currIdx = CHAPTER_ORDER.indexOf(activeChapter);
+      const nextIdx = CHAPTER_ORDER.indexOf(nextChapter);
+      const direction: 1 | -1 = nextIdx >= currIdx ? 1 : -1;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      isFlippingRef.current = true;
+      setActiveChapter(nextChapter);
+      setFlip({
+        from: activeChapter,
+        to: nextChapter,
+        direction,
+        id: ++flipIdRef.current,
+      });
+
+      if (flipTimerRef.current !== null) {
+        window.clearTimeout(flipTimerRef.current);
+      }
+      flipTimerRef.current = window.setTimeout(
+        () => {
+          setFlip(null);
+          isFlippingRef.current = false;
+          flipTimerRef.current = null;
+          // Scroll newly revealed page cleanly to top right as the flip completes
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        },
+        prefersReduced ? 200 : FLIP_DURATION_MS
+      );
     },
-    [recordChapterVisit, dismissReturnToast]
+    [activeChapter, isCoverSealed, recordChapterVisit, dismissReturnToast]
   );
 
   const handleSealOpened = useCallback(() => {
-    setDirection(1);
     setIsCoverSealed(false);
     setActiveChapter('cover');
+    setFlip(null);
+    isFlippingRef.current = false;
     dismissReturnToast(false);
   }, [dismissReturnToast]);
 
   const handleResealCover = useCallback(() => {
-    setDirection(-1);
+    if (isFlippingRef.current) return;
+    setFlip(null);
     setActiveChapter('cover');
     setIsCoverSealed(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -68,7 +122,8 @@ export default function App() {
   // Left/Right arrow keys flip pages when no modal is open
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (isResumeOpen) return;
+      if (isResumeOpen || isFlippingRef.current) return;
+      if (document.querySelector('[role="dialog"]')) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -118,11 +173,11 @@ export default function App() {
           />
         </div>
 
-        {/* Book Page Viewer */}
+        {/* Book Page Viewer with 3D Page-Flip Engine */}
         <ManuscriptViewer
           activeChapter={activeChapter}
           isCoverSealed={isCoverSealed}
-          direction={direction}
+          flip={flip}
           theme={theme}
           visitedChapters={visitedChapters}
           onNavigate={navigateTo}

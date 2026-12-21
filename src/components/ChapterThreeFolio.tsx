@@ -150,20 +150,24 @@ export function ChapterThreeFolio({
               ))}
             </div>
 
-            {/* Subtle Dot Indicators */}
-            <div className="mt-3 flex items-center justify-center gap-2">
+            {/* Subtle Dot Indicators with comfortable touch targets */}
+            <div className="mt-2 flex items-center justify-center gap-0.5">
               {PROJECTS.map((project, idx) => (
                 <button
                   key={`dot-${project.id}`}
                   type="button"
                   onClick={() => scrollToSlide(idx)}
                   aria-label={`Show project ${idx + 1}: ${project.title}`}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    idx === carouselIdx
-                      ? 'w-7 bg-[var(--wax-accent)]'
-                      : 'w-2.5 bg-[var(--gold-accent)]/45'
-                  }`}
-                />
+                  className="inline-flex min-h-[44px] min-w-[36px] items-center justify-center p-1 cursor-pointer"
+                >
+                  <span
+                    className={`block h-2.5 rounded-full transition-all ${
+                      idx === carouselIdx
+                        ? 'w-7 bg-[var(--wax-accent)]'
+                        : 'w-2.5 bg-[var(--gold-accent)]/45'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </div>

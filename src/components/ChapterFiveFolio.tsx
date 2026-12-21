@@ -106,7 +106,7 @@ export function ChapterFiveFolio({
         <CornerFlourish position="bl" className="hidden sm:block absolute bottom-3.5 left-3.5 z-10 h-6 w-6" />
         <CornerFlourish position="br" className="hidden sm:block absolute bottom-3.5 right-3.5 z-10 h-6 w-6" />
 
-        <header className="relative z-10 border-b border-[var(--gold-hairline)]/65 px-6 pt-6 pb-4 sm:px-9 sm:pt-8 lg:px-11">
+        <header className="relative z-10 border-b border-[var(--gold-hairline)]/65 px-5 pt-5 pb-4 md:px-9 md:pt-8 lg:px-11">
           <p
             className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--gold-accent)]"
             style={{ fontFamily: 'var(--font-display)' }}
@@ -276,13 +276,13 @@ export function ChapterFiveFolio({
         </div>
 
         {/* Fun Easter Egg: Folded Page Flap ("Hidden Note") */}
-        <div className="relative z-10 border-t border-[var(--gold-hairline)]/65 px-6 pt-4 pb-8 sm:px-9 lg:px-11">
+        <div className="relative z-10 border-t border-[var(--gold-hairline)]/65 px-5 pt-4 pb-6 md:px-9 md:pb-8 lg:px-11">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setHiddenOpen((prev) => !prev)}
               aria-expanded={hiddenOpen}
-              className="group relative inline-flex items-center gap-2 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/55 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:text-[var(--wax-accent)] cursor-pointer"
+              className="group relative inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/55 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:text-[var(--wax-accent)] md:min-h-0 cursor-pointer"
               style={{ fontFamily: 'var(--font-mono)' }}
             >
               <span
@@ -366,7 +366,7 @@ export function ChapterFiveFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -378,7 +378,7 @@ export function ChapterFiveFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
-            className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

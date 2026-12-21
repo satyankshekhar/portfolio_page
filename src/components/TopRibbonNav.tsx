@@ -46,12 +46,12 @@ export function TopRibbonNav({
       {/* ================= MOBILE (<768px): Minimal Antique-Parchment Sticky Top Bar ================= */}
       {!(activeChapter === 'cover' && isCoverSealed) && (
         <header className="mobile-parchment-bar no-print sticky top-0 z-40 w-full border-b md:hidden">
-          <div className="flex h-12 items-center justify-between gap-2 px-3.5">
+          <div className="flex h-14 items-center justify-between gap-2 px-3.5">
             {/* Left: S.S. Folio monogram + current chapter short label */}
             <button
               type="button"
               onClick={() => handleJump('cover')}
-              className="flex min-w-0 items-center gap-2 text-left cursor-pointer"
+              className="flex min-h-[44px] min-w-0 items-center gap-2 text-left cursor-pointer"
               title="Return to Cover"
             >
               <span
@@ -76,7 +76,7 @@ export function TopRibbonNav({
                 onClick={onOpenResume}
                 aria-label="Open Quick Resume"
                 title="Quick Resume"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--gold-accent)]/80 bg-[var(--wax-accent)] text-[#f6e8cf] shadow-sm transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--gold-accent)]/80 bg-[var(--wax-accent)] text-[#f6e8cf] shadow-sm transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5" />
               </button>

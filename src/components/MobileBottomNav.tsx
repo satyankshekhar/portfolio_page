@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { BookOpen, Check, X } from 'lucide-react';
 import { CHAPTERS, CHAPTER_ORDER } from '../data/chapters';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import type { ChapterId, PlayableChapterId } from '../types/codex';
 import { EngravedDivider } from './FolioDecor';
 
@@ -24,6 +25,7 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const prefersReduced = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  useBodyScrollLock(drawerOpen);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -119,7 +121,7 @@ export function MobileBottomNav({
               animate={{ y: 0, opacity: 1 }}
               exit={prefersReduced ? { opacity: 0 } : { y: '100%' }}
               transition={{ type: 'spring', stiffness: 340, damping: 34 }}
-              className="parchment-surface relative z-10 max-h-[82dvh] overflow-y-auto rounded-t-[14px] border-t-2 border-[var(--gold-accent)] px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-18px_40px_rgba(0,0,0,0.55)]"
+              className="parchment-surface relative z-10 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[14px] border-t-2 border-[var(--gold-accent)] px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-18px_40px_rgba(0,0,0,0.55)]"
             >
               {/* Drag-style handle bar */}
               <div
@@ -146,7 +148,7 @@ export function MobileBottomNav({
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close index"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--gold-hairline)] text-[var(--ink-secondary)] cursor-pointer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--gold-hairline)] text-[var(--ink-secondary)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>

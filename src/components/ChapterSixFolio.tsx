@@ -107,7 +107,7 @@ export function ChapterSixFolio({
 
   return (
     <div className="folio-book-frame mx-auto w-full max-w-[1060px]">
-      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 px-6 py-10 sm:px-12 sm:py-14 lg:px-16">
+      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 px-5 py-8 md:px-12 md:py-14 lg:px-16">
         <CornerFlourish position="tl" className="hidden sm:block absolute top-4 left-4 h-6 w-6" />
         <CornerFlourish position="tr" className="hidden sm:block absolute top-4 right-4 h-6 w-6" />
         <CornerFlourish position="bl" className="hidden sm:block absolute bottom-4 left-4 h-6 w-6" />
@@ -200,7 +200,7 @@ export function ChapterSixFolio({
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                       <a
                         href={mailtoHref}
-                        className="inline-flex items-center gap-2 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f6e8cf] hover:bg-[var(--wax-highlight)]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f6e8cf] hover:bg-[var(--wax-highlight)] md:min-h-0"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         <Mail className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export function ChapterSixFolio({
                       <button
                         type="button"
                         onClick={handleCopy}
-                        className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--gold-accent)] bg-[var(--gold-soft)] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[var(--gold-accent)] bg-[var(--gold-soft)] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] md:min-h-0 cursor-pointer"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {copied ? <Check className="h-3.5 w-3.5 text-[var(--forest-accent)]" /> : <Copy className="h-3.5 w-3.5" />}
@@ -218,7 +218,7 @@ export function ChapterSixFolio({
                       <button
                         type="button"
                         onClick={() => setIsSealed(false)}
-                        className="text-[11px] underline underline-offset-4 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center px-3 text-[11px] underline underline-offset-4 text-[var(--ink-muted)] hover:text-[var(--ink-primary)] md:min-h-0 cursor-pointer"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         Edit
@@ -352,7 +352,7 @@ export function ChapterSixFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

@@ -82,7 +82,10 @@ export function ProjectBlueprintView({ project }: { project: ProjectItem }) {
         <span>{project.roman} / V</span>
       </div>
 
-      <div className="my-4 flex flex-wrap items-center justify-center gap-1.5 sm:flex-nowrap">
+      <div
+        data-no-chapter-swipe
+        className="no-scrollbar my-4 flex flex-wrap items-center justify-center gap-1.5 overflow-x-auto sm:flex-nowrap"
+      >
         {project.flowSteps.map((step, idx) => (
           <div key={step.label} className="flex items-center gap-1.5">
             <div className="min-w-[68px] rounded-[2px] border border-[#E2C992]/70 bg-[#12191F] px-2 py-2 text-center shadow-sm">

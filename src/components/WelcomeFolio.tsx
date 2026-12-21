@@ -20,7 +20,7 @@ export function WelcomeFolio({
 
   return (
     <div className="folio-book-frame mx-auto w-full max-w-[980px]">
-      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-7 sm:p-12 lg:p-14">
+      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-5 md:p-12 lg:p-14">
         <CornerFlourish position="tl" className="absolute top-4 left-4 h-6 w-6" />
         <CornerFlourish position="tr" className="absolute top-4 right-4 h-6 w-6" />
         <CornerFlourish position="bl" className="absolute bottom-4 left-4 h-6 w-6" />
@@ -77,7 +77,7 @@ export function WelcomeFolio({
                     key={chapter.id}
                     type="button"
                     onClick={() => onNavigate(chapter.id)}
-                    className={`rounded-sm border px-2.5 py-1 text-[10.5px] transition-colors cursor-pointer ${
+                    className={`min-h-[44px] rounded-sm border px-3 py-1.5 text-[11px] transition-colors md:min-h-0 md:px-2.5 md:py-1 md:text-[10.5px] cursor-pointer ${
                       isVisited
                         ? 'border-[var(--gold-accent)] bg-[var(--gold-soft)] text-[var(--ink-primary)]'
                         : 'border-[var(--gold-hairline)]/65 text-[var(--ink-muted)] hover:border-[var(--gold-accent)] hover:text-[var(--ink-primary)]'
@@ -93,7 +93,7 @@ export function WelcomeFolio({
             <button
               type="button"
               onClick={onResealCover}
-              className="inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] transition-colors hover:text-[var(--wax-accent)] cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)] transition-colors hover:text-[var(--wax-accent)] md:min-h-0 cursor-pointer"
               style={{ fontFamily: 'var(--font-mono)' }}
             >
               <RotateCcw className="h-3 w-3" />
@@ -102,14 +102,14 @@ export function WelcomeFolio({
           </div>
         </div>
 
-        {/* Bottom-right page curl */}
+        {/* Bottom-right page curl (desktop/tablet; mobile uses unified corner curl hint) */}
         <motion.button
           type="button"
           onClick={() => onNavigate('about')}
           whileHover={prefersReduced ? undefined : { scale: 1.15 }}
           aria-label="Turn to Chapter I: About"
           title="Chapter I: About"
-          className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+          className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
         >
           <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
         </motion.button>

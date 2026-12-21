@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Printer, X } from 'lucide-react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 interface ResumeModalProps {
   isOpen: boolean;
@@ -12,6 +13,8 @@ interface ResumeModalProps {
  * complete real academic, research, project, achievement, and skills summary.
  */
 export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -31,7 +34,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-0 md:p-6">
           <motion.button
             type="button"
             aria-label="Close resume modal"
@@ -53,7 +56,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="relative z-10 h-[100dvh] w-full overflow-y-auto bg-[#FAF6EE] text-[#1E1A16] shadow-[0_28px_72px_rgba(0,0,0,0.72)] md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-[3px] md:border-2 md:border-[#B49355] md:p-9"
+            className="relative z-10 h-[100dvh] w-full overflow-y-auto overscroll-contain bg-[#FAF6EE] text-[#1E1A16] shadow-[0_28px_72px_rgba(0,0,0,0.72)] md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-[3px] md:border-2 md:border-[#B49355] md:p-9"
           >
             {/* Mobile Sticky Top Bar */}
             <div className="no-print sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[#B49355]/70 bg-[#FAF6EE]/96 px-4 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-sm md:hidden">
@@ -102,10 +105,10 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   M.Tech CSE @ SVNIT Surat · Aspiring Software Engineer
                 </p>
                 <p
-                  className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#4D3D2F]"
+                  className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 break-words text-[11px] text-[#4D3D2F]"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
-                  <a href="mailto:satyank.shekhar14@gmail.com" className="underline decoration-[#B49355] underline-offset-2 hover:text-[#742E2E]">
+                  <a href="mailto:satyank.shekhar14@gmail.com" className="break-all underline decoration-[#B49355] underline-offset-2 hover:text-[#742E2E]">
                     satyank.shekhar14@gmail.com
                   </a>
                   <span>·</span>

@@ -49,7 +49,7 @@ export function ReturnVisitorToast({
               <button
                 type="button"
                 onClick={() => onResume(returnTarget)}
-                className="rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#f5e7cf] transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.1em] text-[#f5e7cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:px-3 md:py-1.5 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 Jump Back
@@ -58,9 +58,9 @@ export function ReturnVisitorToast({
                 type="button"
                 onClick={onDismiss}
                 aria-label="Dismiss welcome note"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:text-[var(--wax-accent)] cursor-pointer"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:text-[var(--wax-accent)] md:h-7 md:w-7 cursor-pointer"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4 md:h-3.5 md:w-3.5" />
               </button>
             </div>
           </div>

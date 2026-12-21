@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ExternalLink, Search, X } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { EngravedDivider } from './FolioDecor';
 import { ProjectBlueprintView, ProjectEmblem } from './ProjectEmblem';
 
@@ -26,6 +27,7 @@ export function ProjectModal({
 }: ProjectModalProps) {
   const prefersReduced = useReducedMotion();
   const [showBlueprint, setShowBlueprint] = useState(false);
+  useBodyScrollLock(Boolean(project));
 
   useEffect(() => {
     setShowBlueprint(false);
@@ -80,7 +82,7 @@ export function ProjectModal({
                 : { opacity: 0, y: 90, scale: 0.99 }
             }
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="parchment-surface relative z-10 h-[85dvh] w-full overflow-y-auto rounded-t-[18px] border-t-2 border-[var(--gold-accent)] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:h-auto md:max-h-[90vh] md:max-w-3xl md:rounded-[3px] md:border md:border-[var(--gold-accent)]/85 md:p-8"
+            className="parchment-surface relative z-10 h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-[18px] border-t-2 border-[var(--gold-accent)] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:h-auto md:max-h-[90vh] md:max-w-3xl md:rounded-[3px] md:border md:border-[var(--gold-accent)]/85 md:p-8"
           >
             {/* Mobile drag handle */}
             <div

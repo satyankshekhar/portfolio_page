@@ -59,7 +59,7 @@ export function ChapterFourFolio({
 
   return (
     <div className="folio-book-frame mx-auto w-full max-w-[1140px]">
-      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-6 sm:p-9 lg:p-11">
+      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-5 md:p-9 lg:p-11">
         <CornerFlourish position="tl" className="hidden sm:block absolute top-3.5 left-3.5 z-10 h-6 w-6" />
         <CornerFlourish position="tr" className="hidden sm:block absolute top-3.5 right-3.5 z-10 h-6 w-6" />
         <CornerFlourish position="bl" className="hidden sm:block absolute bottom-3.5 left-3.5 z-10 h-6 w-6" />
@@ -163,12 +163,12 @@ export function ChapterFourFolio({
                 const card = (
                   <motion.div
                     whileHover={prefersReduced ? undefined : { y: -2 }}
-                    className="flex h-full flex-col justify-between gap-3 rounded-[3px] border border-[var(--gold-accent)]/80 bg-[var(--parchment-light)]/28 p-4 transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/50"
+                    className="flex h-full flex-col justify-between gap-2.5 rounded-[3px] border border-[var(--gold-accent)]/80 bg-[var(--parchment-light)]/28 p-3 transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/50 md:gap-3 md:p-4"
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-1.5">
                       <WaxSeal monogram={item.monogram} size="sm" />
                       <span
-                        className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--gold-hairline)] px-1.5 py-0.5 text-[9px] uppercase tracking-[0.1em] text-[var(--ink-muted)]"
+                        className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--gold-hairline)] px-1.5 py-0.5 text-[8.5px] uppercase tracking-[0.08em] text-[var(--ink-muted)] md:text-[9px]"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {item.tag}
@@ -177,13 +177,13 @@ export function ChapterFourFolio({
                     </div>
                     <div>
                       <h3
-                        className="text-[16px] font-semibold text-[var(--ink-primary)]"
+                        className="text-[14.5px] font-semibold leading-snug text-[var(--ink-primary)] md:text-[16px]"
                         style={{ fontFamily: 'var(--font-display)' }}
                       >
                         {item.title}
                       </h3>
                       <p
-                        className="mt-1 text-[12px] font-medium text-[var(--forest-accent)]"
+                        className="mt-1 text-[11px] font-medium leading-snug text-[var(--forest-accent)] md:text-[12px]"
                         style={{ fontFamily: 'var(--font-mono)' }}
                       >
                         {item.detail}
@@ -235,7 +235,7 @@ export function ChapterFourFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -247,7 +247,7 @@ export function ChapterFourFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
-            className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

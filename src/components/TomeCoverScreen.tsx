@@ -58,7 +58,7 @@ export function TomeCoverScreen({
   return (
     <>
       {/* ================= MOBILE (<768px): 100dvh Zero-Scroll Pocket Journal Cover ================= */}
-      <div className="md:hidden relative flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden p-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+      <div className="md:hidden relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-y-auto overflow-x-clip p-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-[max(0.875rem,env(safe-area-inset-bottom))]">
         {/* Warm candlelight radial vignette */}
         <div
           aria-hidden="true"
