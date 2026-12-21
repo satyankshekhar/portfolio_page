@@ -60,7 +60,7 @@ function HardcoverCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) 
     <svg
       aria-hidden="true"
       viewBox="0 0 28 28"
-      className={`pointer-events-none absolute z-40 h-7 w-7 text-[#B49355] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${posClass}`}
+      className={`hardcover-corner-bracket pointer-events-none absolute z-40 h-7 w-7 text-[#B49355] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${posClass}`}
       fill="none"
     >
       <path
@@ -353,6 +353,53 @@ export function BookPageFlipStage({
 
             {/* Active Spread / 3D Flip Stage */}
             {bookInnerContent}
+
+            {/* Hidden Parchment Watermarks — revealed only where cursor candlelight sweeps */}
+            <div
+              aria-hidden="true"
+              className="parchment-watermark-layer pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 1100 680"
+                className="h-full w-full"
+                preserveAspectRatio="xMidYMid slice"
+                fill="none"
+              >
+                {/* Left page delicate astrolabe rings & compass lines */}
+                <g transform="translate(275, 340)" stroke="#B49355" strokeWidth="0.9">
+                  <circle cx="0" cy="0" r="195" strokeDasharray="3 7" />
+                  <circle cx="0" cy="0" r="152" />
+                  <circle cx="0" cy="0" r="108" strokeDasharray="8 6" />
+                  <circle cx="0" cy="0" r="56" />
+                  <line x1="-220" y1="0" x2="220" y2="0" strokeWidth="0.65" />
+                  <line x1="0" y1="-220" x2="0" y2="220" strokeWidth="0.65" />
+                  <line x1="-155" y1="-155" x2="155" y2="155" strokeWidth="0.55" strokeDasharray="2 6" />
+                  <line x1="155" y1="-155" x2="-155" y2="155" strokeWidth="0.55" strokeDasharray="2 6" />
+                  <path d="M0 -195 L12 -14 L195 0 L12 14 L0 195 L-12 14 L-195 0 L-12 -14 Z" strokeWidth="0.7" />
+                </g>
+
+                {/* Right page minimal geometric circuit-runes & orbital arcs */}
+                <g transform="translate(825, 340)" stroke="#B49355" strokeWidth="0.85">
+                  <circle cx="0" cy="0" r="185" strokeDasharray="2 8" />
+                  <circle cx="0" cy="0" r="134" />
+                  <polygon points="0,-134 116,-67 116,67 0,134 -116,67 -116,-67" strokeWidth="0.65" strokeDasharray="5 5" />
+                  <polygon points="0,-92 80,-46 80,46 0,92 -80,46 -80,-46" strokeWidth="0.75" />
+                  <path d="M-205 -120 H-135 L-100 -85 M205 -120 H135 L100 -85 M-205 120 H-135 L-100 85 M205 120 H135 L100 85" strokeWidth="0.7" />
+                  <circle cx="-135" cy="-120" r="3" fill="#B49355" />
+                  <circle cx="135" cy="-120" r="3" fill="#B49355" />
+                  <circle cx="-135" cy="120" r="3" fill="#B49355" />
+                  <circle cx="135" cy="120" r="3" fill="#B49355" />
+                  <circle cx="0" cy="0" r="24" strokeDasharray="2 3" />
+                </g>
+
+                {/* Subtle center spine meridian ticks */}
+                <g stroke="#B49355" strokeWidth="0.6" opacity="0.75">
+                  <line x1="550" y1="40" x2="550" y2="640" strokeDasharray="2 10" />
+                  <circle cx="550" cy="170" r="42" strokeDasharray="3 5" />
+                  <circle cx="550" cy="510" r="42" strokeDasharray="3 5" />
+                </g>
+              </svg>
+            </div>
 
             {/* Center Spine Gutter Crease & Binding Stitches */}
             <div

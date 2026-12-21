@@ -968,19 +968,15 @@ body {
    The Scribe's Compass & Candle Halo — Desktop Custom Cursor System
    Strictly disabled on touch devices and when prefers-reduced-motion: reduce
    ========================================================================== */
-.scribe-cursor {
+.scribe-cursor,
+.candle-in-hand-overlay,
+.parchment-watermark-layer {
   display: none;
 }
 
-@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html.custom-cursor-active,
-  html.custom-cursor-active body,
-  html.custom-cursor-active a,
-  html.custom-cursor-active button,
-  html.custom-cursor-active [role="button"],
-  html.custom-cursor-active label,
-  html.custom-cursor-active input[type="range"],
-  html.custom-cursor-active select {
+  html.custom-cursor-active * {
     cursor: none !important;
   }
 
@@ -999,15 +995,16 @@ body {
     --cursor-label-fg: #F2DFC0;
     --cursor-wax: #742E2E;
     --cursor-wax-rim: #C85151;
-    --cursor-glow: rgba(214, 168, 86, 0.2);
+    --cursor-glow: rgba(214, 168, 86, 0.22);
 
-    display: block;
+    display: block !important;
     position: fixed;
     inset: 0;
-    z-index: 9999;
+    z-index: 99999;
     pointer-events: none;
+    overflow: visible;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.16s ease;
   }
 
   [data-theme="midnight"] .scribe-cursor[data-enabled="true"] {
@@ -1102,14 +1099,14 @@ body {
 
   .scribe-cursor-ring {
     position: absolute;
-    top: -19px;
-    left: -19px;
-    width: 38px;
-    height: 38px;
+    top: -16px;
+    left: -16px;
+    width: 32px;
+    height: 32px;
     border-radius: 9999px;
-    border: 1px solid var(--cursor-gold);
-    opacity: 0.72;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+    border: 1.5px solid var(--cursor-gold);
+    opacity: 0.9;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 10px rgba(214, 168, 86, 0.22);
     transition:
       width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
       height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1133,7 +1130,7 @@ body {
     pointer-events: none;
   }
 
-  /* Click ink-ripple pulse */
+  /* Click ink-ripple pulse (restrained 36px max radius / 72px diameter, 450ms fade-out) */
   .scribe-cursor-ripple {
     position: fixed;
     top: -10px;
@@ -1141,7 +1138,7 @@ body {
     width: 20px;
     height: 20px;
     border-radius: 9999px;
-    border: 1.5px solid var(--cursor-gold-bright);
+    border: 1.25px solid var(--cursor-gold-bright);
     opacity: 0;
     pointer-events: none;
     will-change: transform, opacity;
@@ -1149,23 +1146,23 @@ body {
 
   @keyframes scribe-ink-ripple {
     0% {
-      opacity: 0.78;
-      margin-top: 0;
-      margin-left: 0;
-      width: 14px;
-      height: 14px;
+      opacity: 0.65;
+      margin-top: 4px;
+      margin-left: 4px;
+      width: 12px;
+      height: 12px;
     }
     100% {
       opacity: 0;
-      margin-top: -22px;
-      margin-left: -22px;
-      width: 58px;
-      height: 58px;
+      margin-top: -26px;
+      margin-left: -26px;
+      width: 72px;
+      height: 72px;
     }
   }
 
   .scribe-cursor-ripple.is-pulsing {
-    animation: scribe-ink-ripple 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+    animation: scribe-ink-ripple 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
   @keyframes scribe-wax-pulse {
@@ -1433,5 +1430,120 @@ body {
   .scribe-cursor[data-state="write"] .scribe-svg-compass,
   .scribe-cursor[data-state="write"] .scribe-cursor-glow {
     opacity: 0;
+  }
+
+  /* ========================================================================
+     Cursor-Reactive Atmosphere:
+     - Candle-in-Hand radial illumination overlay
+     - Hidden Parchment Watermarks (masked radial-gradient around cursor)
+     - Gold-Leaf Specular Sheen on borders, corners, dividers, seals & gears
+     ======================================================================== */
+  .candle-in-hand-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+    background: radial-gradient(
+      280px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+      rgba(255, 244, 214, 0.22) 0%,
+      rgba(255, 244, 214, 0.07) 44%,
+      transparent 75%
+    );
+    mix-blend-mode: soft-light;
+    transition: opacity 0.35s ease;
+  }
+
+  [data-theme="midnight"] .candle-in-hand-overlay {
+    background: radial-gradient(
+      280px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+      rgba(226, 201, 146, 0.13) 0%,
+      rgba(226, 201, 146, 0.04) 48%,
+      transparent 76%
+    );
+    mix-blend-mode: screen;
+  }
+
+  /* Secret blind-embossed parchment watermarks revealed only inside cursor light */
+  .parchment-watermark-layer {
+    display: block;
+    opacity: 0.16;
+    -webkit-mask-image: radial-gradient(
+      220px circle at var(--well-cursor-x, -999px) var(--well-cursor-y, -999px),
+      black 0%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(
+      220px circle at var(--well-cursor-x, -999px) var(--well-cursor-y, -999px),
+      black 0%,
+      transparent 75%
+    );
+  }
+
+  [data-theme="midnight"] .parchment-watermark-layer {
+    opacity: 0.14;
+  }
+
+  /* Gold-leaf specular sheen catching candlelight on borders, seals, dividers & gears */
+  html.custom-cursor-active .hardcover-board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 38;
+    background: radial-gradient(
+      240px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+      rgba(255, 236, 178, 0.85) 0%,
+      rgba(180, 147, 85, 0.35) 38%,
+      transparent 72%
+    );
+    background-attachment: fixed;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  html.custom-cursor-active .engraved-rule {
+    background-image:
+      radial-gradient(
+        180px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+        rgba(255, 238, 186, 0.92) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--gold-hairline) 18%,
+        var(--gold-accent) 50%,
+        var(--gold-hairline) 82%,
+        transparent 100%
+      );
+    background-attachment: fixed, scroll;
+  }
+
+  html.custom-cursor-active .wax-seal::after,
+  html.custom-cursor-active .seal-3d::after,
+  html.custom-cursor-active .brass-gear-emblem::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      140px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+      rgba(255, 238, 192, 0.38) 0%,
+      transparent 68%
+    );
+    background-attachment: fixed;
+    mix-blend-mode: overlay;
+  }
+
+  html.custom-cursor-active .hardcover-corner-bracket {
+    transition: filter 0.25s ease;
+  }
+  html.custom-cursor-active .hardcover-board:hover .hardcover-corner-bracket {
+    filter: drop-shadow(0 0 4px rgba(230, 199, 126, 0.45));
   }
 }

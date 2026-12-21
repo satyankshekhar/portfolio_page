@@ -57,7 +57,7 @@ export function BrassGearEmblem({
       data-cursor="gear"
       aria-label={`Rotate ${label} astrolabe gears`}
       title={`Click or hover to rotate ${label} mechanism`}
-      className="group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/70 text-[var(--gold-accent)] shadow-[inset_0_1px_4px_rgba(0,0,0,0.22)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)] cursor-pointer"
+      className="brass-gear-emblem group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/70 text-[var(--gold-accent)] shadow-[inset_0_1px_4px_rgba(0,0,0,0.22)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)] cursor-pointer"
     >
       <svg
         viewBox="0 0 56 56"

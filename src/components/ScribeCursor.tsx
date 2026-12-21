@@ -1,6 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+/** Shared mutable pointer telemetry read directly by canvas dust physics (zero React re-renders). */
+export const cursorPointerState = {
+  x: -999,
+  y: -999,
+  vx: 0,
+  vy: 0,
+  active: false,
+};
+
 type CursorState =
   | 'default'
   | 'seal'
@@ -78,7 +87,7 @@ export function ScribeCursor() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const pointerMq = window.matchMedia('(pointer: fine) and (hover: hover)');
+    const pointerMq = window.matchMedia('(pointer: fine)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const docEl = document.documentElement;
     const root = rootRef.current;
@@ -90,15 +99,45 @@ export function ScribeCursor() {
     if (!root || !inner || !outer || !labelEl || !rippleEl) return;
 
     let enabled = false;
+    let cursorActivated = false;
     let rafId = 0;
     let isVisible = false;
     let currentState: CursorState = 'default';
     let currentLabel = '';
-    let targetX = -100;
-    let targetY = -100;
-    let outerX = -100;
-    let outerY = -100;
+    let targetX = 0;
+    let targetY = 0;
+    let outerX = 0;
+    let outerY = 0;
+    let prevOuterX = 0;
+    let prevOuterY = 0;
     let hasMovedOnce = false;
+    let cachedWell: HTMLElement | null = null;
+    let wellLookupTick = 0;
+
+    const writeAtmosphereCoords = (cx: number, cy: number) => {
+      if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
+      docEl.style.setProperty('--cursor-x', `${cx.toFixed(1)}px`);
+      docEl.style.setProperty('--cursor-y', `${cy.toFixed(1)}px`);
+
+      // Update shared pointer telemetry for interactive canvas dust motes
+      cursorPointerState.vx = cx - prevOuterX;
+      cursorPointerState.vy = cy - prevOuterY;
+      prevOuterX = cx;
+      prevOuterY = cy;
+      cursorPointerState.x = cx;
+      cursorPointerState.y = cy;
+      cursorPointerState.active = isVisible;
+
+      // Update local page-well coords for masked hidden parchment watermarks
+      if (!cachedWell || !cachedWell.isConnected || wellLookupTick++ % 30 === 0) {
+        cachedWell = document.querySelector<HTMLElement>('.hardcover-page-well');
+      }
+      if (cachedWell) {
+        const rect = cachedWell.getBoundingClientRect();
+        cachedWell.style.setProperty('--well-cursor-x', `${(cx - rect.left).toFixed(1)}px`);
+        cachedWell.style.setProperty('--well-cursor-y', `${(cy - rect.top).toFixed(1)}px`);
+      }
+    };
 
     const applyState = (state: CursorState, label: string) => {
       if (state !== currentState) {
@@ -115,6 +154,7 @@ export function ScribeCursor() {
     const setVisible = (next: boolean) => {
       if (next === isVisible) return;
       isVisible = next;
+      cursorPointerState.active = next;
       root.setAttribute('data-visible', next ? 'true' : 'false');
     };
 
@@ -124,6 +164,7 @@ export function ScribeCursor() {
       outerY += (targetY - outerY) * lerp;
 
       outer.style.transform = `translate3d(${outerX.toFixed(2)}px, ${outerY.toFixed(2)}px, 0)`;
+      writeAtmosphereCoords(outerX, outerY);
 
       const dist = Math.hypot(targetX - outerX, targetY - outerY);
       if (dist > 0.18) {
@@ -132,6 +173,9 @@ export function ScribeCursor() {
         outerX = targetX;
         outerY = targetY;
         outer.style.transform = `translate3d(${outerX.toFixed(2)}px, ${outerY.toFixed(2)}px, 0)`;
+        writeAtmosphereCoords(outerX, outerY);
+        cursorPointerState.vx = 0;
+        cursorPointerState.vy = 0;
         rafId = 0;
       }
     };
@@ -142,8 +186,25 @@ export function ScribeCursor() {
       }
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      if (!enabled || event.pointerType !== 'mouse') return;
+    const deactivateCustomCursor = () => {
+      cursorActivated = false;
+      hasMovedOnce = false;
+      docEl.classList.remove('custom-cursor-active');
+      root.setAttribute('data-enabled', 'false');
+      setVisible(false);
+      cursorPointerState.x = -999;
+      cursorPointerState.y = -999;
+      cursorPointerState.vx = 0;
+      cursorPointerState.vy = 0;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onMouseMove = (event: MouseEvent) => {
+      if (!enabled) return;
+      if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
 
       targetX = event.clientX;
       targetY = event.clientY;
@@ -153,18 +214,37 @@ export function ScribeCursor() {
         hasMovedOnce = true;
         outerX = targetX;
         outerY = targetY;
+        prevOuterX = targetX;
+        prevOuterY = targetY;
         outer.style.transform = `translate3d(${outerX}px, ${outerY}px, 0)`;
+        writeAtmosphereCoords(outerX, outerY);
       } else {
         ensureRaf();
       }
 
-      setVisible(true);
+      // Only hide the native OS cursor AFTER the custom cursor is positioned and confirmed active
+      if (!cursorActivated) {
+        cursorActivated = true;
+        root.setAttribute('data-enabled', 'true');
+        setVisible(true);
+        docEl.classList.add('custom-cursor-active');
+      } else {
+        setVisible(true);
+      }
+
       const next = resolveCursorTarget(event.target);
       applyState(next.state, next.label);
     };
 
+    const onTouchStart = () => {
+      if (cursorActivated) {
+        deactivateCustomCursor();
+      }
+    };
+
     const onMouseDown = (event: MouseEvent) => {
-      if (!enabled || event.button !== 0) return;
+      if (!enabled || !cursorActivated || event.button !== 0) return;
+      if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
       root.setAttribute('data-pressed', 'true');
       rippleEl.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
       rippleEl.classList.remove('is-pulsing');
@@ -187,7 +267,9 @@ export function ScribeCursor() {
     };
 
     const onScroll = () => {
-      if (!enabled || !isVisible) return;
+      if (!enabled || !cursorActivated || !isVisible) return;
+      // Keep masked parchment watermarks aligned during scrolling
+      writeAtmosphereCoords(outerX, outerY);
       const el = document.elementFromPoint(targetX, targetY);
       const next = resolveCursorTarget(el);
       applyState(next.state, next.label);
@@ -199,25 +281,20 @@ export function ScribeCursor() {
       enabled = shouldEnable;
 
       if (enabled) {
-        docEl.classList.add('custom-cursor-active');
-        root.setAttribute('data-enabled', 'true');
-        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        // Do NOT add `custom-cursor-active` yet — wait for first real mousemove event
+        window.addEventListener('mousemove', onMouseMove, { passive: true });
         window.addEventListener('mousedown', onMouseDown, { passive: true });
         window.addEventListener('mouseup', onMouseUp, { passive: true });
+        window.addEventListener('touchstart', onTouchStart, { passive: true });
         document.addEventListener('mouseleave', onMouseLeave);
         window.addEventListener('blur', onBlur);
         window.addEventListener('scroll', onScroll, { passive: true });
       } else {
-        docEl.classList.remove('custom-cursor-active');
-        root.setAttribute('data-enabled', 'false');
-        setVisible(false);
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        window.removeEventListener('pointermove', onPointerMove);
+        deactivateCustomCursor();
+        window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('mousedown', onMouseDown);
         window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('touchstart', onTouchStart);
         document.removeEventListener('mouseleave', onMouseLeave);
         window.removeEventListener('blur', onBlur);
         window.removeEventListener('scroll', onScroll);
@@ -231,11 +308,11 @@ export function ScribeCursor() {
     return () => {
       pointerMq.removeEventListener('change', syncCapability);
       motionMq.removeEventListener('change', syncCapability);
-      docEl.classList.remove('custom-cursor-active');
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
+      deactivateCustomCursor();
+      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('touchstart', onTouchStart);
       document.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('scroll', onScroll);
@@ -245,15 +322,19 @@ export function ScribeCursor() {
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      ref={rootRef}
-      aria-hidden="true"
-      data-enabled="false"
-      data-visible="false"
-      data-state="default"
-      data-pressed="false"
-      className="scribe-cursor no-print"
-    >
+    <>
+      {/* "Candle-in-Hand" illumination overlay following --cursor-x / --cursor-y */}
+      <div aria-hidden="true" className="candle-in-hand-overlay no-print" />
+
+      <div
+        ref={rootRef}
+        aria-hidden="true"
+        data-enabled="false"
+        data-visible="false"
+        data-state="default"
+        data-pressed="false"
+        className="scribe-cursor no-print"
+      >
       {/* Subtle click ink-ripple burst */}
       <span ref={rippleRef} className="scribe-cursor-ripple" />
 
@@ -318,7 +399,8 @@ export function ScribeCursor() {
         <span className="scribe-cursor-diamond" />
         <span className="scribe-cursor-ibeam" />
       </div>
-    </div>,
+      </div>
+    </>,
     document.body
   );
 }
