@@ -845,6 +845,79 @@ body {
   box-shadow: -1px 0 6px rgba(0, 0, 0, 0.32);
 }
 
+/* ==========================================================================
+   Desktop Open Hardcover Book Shell (`md:` and above)
+   ========================================================================== */
+.hardcover-board {
+  background:
+    radial-gradient(ellipse 85% 60% at 18% 12%, rgba(180, 147, 85, 0.14) 0%, transparent 58%),
+    linear-gradient(160deg, #2b1f16 0%, #1d140e 46%, #140d09 100%);
+  box-shadow:
+    0 34px 80px rgba(0, 0, 0, 0.78),
+    0 12px 30px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(214, 178, 108, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="midnight"] .hardcover-board {
+  background:
+    radial-gradient(ellipse 80% 55% at 22% 10%, rgba(214, 168, 86, 0.12) 0%, transparent 58%),
+    linear-gradient(160deg, #1b140f 0%, #120d0a 52%, #0a0705 100%);
+  box-shadow:
+    0 38px 90px rgba(0, 0, 0, 0.92),
+    0 0 65px rgba(212, 155, 72, 0.08),
+    inset 0 1px 0 rgba(199, 163, 90, 0.2);
+}
+
+/* Center spine crease & curved inner-gutter shadow dipping into the binding */
+.book-center-crease {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(38, 25, 14, 0.14) 22%,
+    rgba(28, 18, 10, 0.34) 44%,
+    rgba(18, 11, 6, 0.58) 49.5%,
+    rgba(255, 244, 218, 0.18) 51%,
+    rgba(28, 18, 10, 0.28) 56%,
+    rgba(38, 25, 14, 0.12) 78%,
+    transparent 100%
+  );
+}
+
+[data-theme="midnight"] .book-center-crease {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 22%,
+    rgba(0, 0, 0, 0.48) 44%,
+    rgba(0, 0, 0, 0.78) 49.5%,
+    rgba(226, 201, 146, 0.1) 51%,
+    rgba(0, 0, 0, 0.4) 56%,
+    rgba(0, 0, 0, 0.18) 78%,
+    transparent 100%
+  );
+}
+
+/* On desktop, hide old duplicate offset box-stack & outer card border inside the real hardcover book */
+@media (min-width: 768px) {
+  .folio-book-frame::before,
+  .folio-book-frame::after {
+    display: none !important;
+  }
+  .hardcover-page-well .folio-book-frame {
+    max-width: none !important;
+  }
+  .hardcover-page-well .parchment-surface {
+    border-radius: 0 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .hardcover-page-well article.parchment-surface {
+    padding-top: 2.35rem !important;
+    padding-bottom: 2.35rem !important;
+  }
+}
+
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -888,5 +961,477 @@ body {
   }
   .no-print {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   The Scribe's Compass & Candle Halo — Desktop Custom Cursor System
+   Strictly disabled on touch devices and when prefers-reduced-motion: reduce
+   ========================================================================== */
+.scribe-cursor {
+  display: none;
+}
+
+@media (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.custom-cursor-active,
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"],
+  html.custom-cursor-active label,
+  html.custom-cursor-active input[type="range"],
+  html.custom-cursor-active select {
+    cursor: none !important;
+  }
+
+  /* Keep native caret clarity inside text inputs & textareas */
+  html.custom-cursor-active input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  .scribe-cursor[data-enabled="true"] {
+    --cursor-gold: #B49355;
+    --cursor-gold-bright: #D6B56E;
+    --cursor-core-stroke: rgba(48, 37, 28, 0.85);
+    --cursor-label-bg: rgba(24, 19, 14, 0.9);
+    --cursor-label-fg: #F2DFC0;
+    --cursor-wax: #742E2E;
+    --cursor-wax-rim: #C85151;
+    --cursor-glow: rgba(214, 168, 86, 0.2);
+
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  [data-theme="midnight"] .scribe-cursor[data-enabled="true"] {
+    --cursor-gold: #E2C992;
+    --cursor-gold-bright: #F4DEA8;
+    --cursor-core-stroke: rgba(12, 10, 8, 0.9);
+    --cursor-label-bg: rgba(12, 10, 8, 0.94);
+    --cursor-label-fg: #F3E0B4;
+    --cursor-wax: #8A3636;
+    --cursor-wax-rim: #E07466;
+    --cursor-glow: rgba(235, 186, 98, 0.28);
+  }
+
+  .scribe-cursor[data-enabled="true"][data-visible="true"] {
+    opacity: 1;
+  }
+
+  /* Exact-position inner point */
+  .scribe-cursor-inner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .scribe-cursor-diamond {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    background: var(--cursor-gold);
+    border: 1px solid var(--cursor-core-stroke);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(214, 168, 86, 0.55);
+    transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.2s ease;
+  }
+
+  .scribe-cursor-ibeam {
+    position: absolute;
+    top: -10px;
+    left: -1px;
+    width: 2px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--cursor-gold-bright);
+    box-shadow: 0 0 0 1px var(--cursor-core-stroke), 0 0 10px var(--cursor-glow);
+    opacity: 0;
+    transform: scaleY(0.5);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .scribe-cursor-ibeam::before,
+  .scribe-cursor-ibeam::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    width: 8px;
+    height: 1.5px;
+    background: var(--cursor-gold-bright);
+    border-radius: 999px;
+  }
+  .scribe-cursor-ibeam::before { top: 0; }
+  .scribe-cursor-ibeam::after { bottom: 0; }
+
+  /* Trailing spring outer aura */
+  .scribe-cursor-outer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    color: var(--cursor-gold);
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .scribe-cursor-glow {
+    position: absolute;
+    top: -34px;
+    left: -34px;
+    width: 68px;
+    height: 68px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--cursor-glow) 0%, transparent 68%);
+    opacity: 0.72;
+    transition: transform 0.26s ease, opacity 0.26s ease, background 0.26s ease;
+  }
+
+  .scribe-cursor-ring {
+    position: absolute;
+    top: -19px;
+    left: -19px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: 1px solid var(--cursor-gold);
+    opacity: 0.72;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+    transition:
+      width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      opacity 0.22s ease,
+      transform 0.14s ease;
+  }
+
+  .scribe-cursor-pulse-ring {
+    position: absolute;
+    top: -25px;
+    left: -25px;
+    width: 50px;
+    height: 50px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--cursor-wax-rim);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Click ink-ripple pulse */
+  .scribe-cursor-ripple {
+    position: fixed;
+    top: -10px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--cursor-gold-bright);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  @keyframes scribe-ink-ripple {
+    0% {
+      opacity: 0.78;
+      margin-top: 0;
+      margin-left: 0;
+      width: 14px;
+      height: 14px;
+    }
+    100% {
+      opacity: 0;
+      margin-top: -22px;
+      margin-left: -22px;
+      width: 58px;
+      height: 58px;
+    }
+  }
+
+  .scribe-cursor-ripple.is-pulsing {
+    animation: scribe-ink-ripple 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  }
+
+  @keyframes scribe-wax-pulse {
+    0%, 100% {
+      transform: scale(0.95);
+      opacity: 0.65;
+    }
+    50% {
+      transform: scale(1.22);
+      opacity: 0.14;
+    }
+  }
+
+  @keyframes scribe-gear-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes scribe-candle-flare {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    35% { transform: scale(1.22); opacity: 1; }
+    68% { transform: scale(0.94); opacity: 0.65; }
+  }
+
+  /* Morphing SVG layers */
+  .scribe-cursor-svg {
+    position: absolute;
+    top: -24px;
+    left: -24px;
+    width: 48px;
+    height: 48px;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .scribe-svg-compass {
+    opacity: 0.68;
+    transform: scale(1);
+  }
+
+  .scribe-svg-gear {
+    top: -26px;
+    left: -26px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .scribe-svg-inspect {
+    top: -28px;
+    left: -28px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .scribe-svg-cipher {
+    top: -26px;
+    left: -26px;
+    width: 52px;
+    height: 52px;
+  }
+
+  /* Tiny mono context label beneath reticle */
+  .scribe-cursor-label {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    transform: translateX(-50%) translateY(-4px);
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid rgba(180, 147, 85, 0.55);
+    background: var(--cursor-label-bg);
+    color: var(--cursor-label-fg);
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.2s ease;
+  }
+
+  .scribe-cursor-label[data-has-label="true"] {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Pressed contraction */
+  .scribe-cursor[data-pressed="true"] .scribe-cursor-ring {
+    transform: scale(0.76);
+  }
+
+  /* ---------- Context Morph States ---------- */
+
+  /* Link: tightened & brightened antique gold */
+  .scribe-cursor[data-state="link"] .scribe-cursor-ring {
+    top: -14px;
+    left: -14px;
+    width: 28px;
+    height: 28px;
+    border-color: var(--cursor-gold-bright);
+    background: rgba(180, 147, 85, 0.14);
+    opacity: 0.95;
+  }
+  .scribe-cursor[data-state="link"] .scribe-svg-compass {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  .scribe-cursor[data-state="link"] .scribe-cursor-diamond {
+    transform: rotate(45deg) scale(1.18);
+    background: var(--cursor-gold-bright);
+  }
+
+  /* Seal: deep crimson wax stamp with pulsing halo + BREAK/SEAL label */
+  .scribe-cursor[data-state="seal"] .scribe-cursor-ring {
+    top: -25px;
+    left: -25px;
+    width: 50px;
+    height: 50px;
+    border-color: var(--cursor-wax-rim);
+    background: rgba(116, 46, 46, 0.22);
+    opacity: 0.95;
+  }
+  .scribe-cursor[data-state="seal"] .scribe-cursor-pulse-ring {
+    animation: scribe-wax-pulse 1.5s ease-in-out infinite;
+  }
+  .scribe-cursor[data-state="seal"] .scribe-svg-compass {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="seal"] .scribe-cursor-diamond {
+    background: var(--cursor-wax-rim);
+    border-color: #f6e2cf;
+    box-shadow: 0 0 10px rgba(200, 81, 81, 0.72);
+  }
+  .scribe-cursor[data-state="seal"] .scribe-cursor-label {
+    border-color: rgba(200, 81, 81, 0.72);
+  }
+
+  /* Turn Next / Prev: curved antique arrow + TURN label */
+  .scribe-cursor[data-state="turn-next"] .scribe-cursor-ring,
+  .scribe-cursor[data-state="turn-prev"] .scribe-cursor-ring {
+    top: -24px;
+    left: -24px;
+    width: 48px;
+    height: 48px;
+    border-color: var(--cursor-gold-bright);
+    background: rgba(180, 147, 85, 0.14);
+    opacity: 0.9;
+  }
+  .scribe-cursor[data-state="turn-next"] .scribe-svg-compass,
+  .scribe-cursor[data-state="turn-prev"] .scribe-svg-compass {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="turn-next"] .scribe-svg-turn-next,
+  .scribe-cursor[data-state="turn-prev"] .scribe-svg-turn-prev {
+    opacity: 1;
+    transform: scale(1);
+    color: var(--cursor-gold-bright);
+  }
+  .scribe-cursor[data-state="turn-next"] .scribe-cursor-diamond,
+  .scribe-cursor[data-state="turn-prev"] .scribe-cursor-diamond {
+    opacity: 0.35;
+    transform: rotate(45deg) scale(0.75);
+  }
+
+  /* Inspect: brass magnifying-glass reticle + INSPECT label */
+  .scribe-cursor[data-state="inspect"] .scribe-cursor-ring {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="inspect"] .scribe-svg-compass {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="inspect"] .scribe-svg-inspect {
+    opacity: 1;
+    transform: scale(1);
+    color: var(--cursor-gold-bright);
+    filter: drop-shadow(0 0 8px rgba(214, 168, 86, 0.35));
+  }
+  .scribe-cursor[data-state="inspect"] .scribe-cursor-diamond {
+    opacity: 0.45;
+    transform: rotate(45deg) scale(0.7);
+  }
+  .scribe-cursor[data-state="inspect"] .scribe-cursor-label {
+    top: 34px;
+  }
+
+  /* Gear: rotating clockwork ticks */
+  .scribe-cursor[data-state="gear"] .scribe-cursor-ring {
+    top: -17px;
+    left: -17px;
+    width: 34px;
+    height: 34px;
+    border-color: var(--cursor-gold-bright);
+    opacity: 0.55;
+  }
+  .scribe-cursor[data-state="gear"] .scribe-svg-compass {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="gear"] .scribe-svg-gear {
+    opacity: 0.95;
+    transform: scale(1);
+    color: var(--cursor-gold-bright);
+    animation: scribe-gear-spin 5.5s linear infinite;
+  }
+
+  /* Cipher: keyhole & rune ring + DECODE label */
+  .scribe-cursor[data-state="cipher"] .scribe-cursor-ring {
+    top: -25px;
+    left: -25px;
+    width: 50px;
+    height: 50px;
+    border-color: #67E8F9;
+    background: rgba(20, 29, 34, 0.25);
+    opacity: 0.88;
+  }
+  .scribe-cursor[data-state="cipher"] .scribe-svg-compass {
+    opacity: 0;
+  }
+  .scribe-cursor[data-state="cipher"] .scribe-svg-cipher {
+    opacity: 1;
+    transform: scale(1);
+    color: #E2C992;
+  }
+  .scribe-cursor[data-state="cipher"] .scribe-cursor-diamond {
+    opacity: 0.25;
+  }
+  .scribe-cursor[data-state="cipher"] .scribe-cursor-label {
+    border-color: rgba(103, 232, 249, 0.65);
+    color: #67E8F9;
+  }
+
+  /* Candle: warm flickering flame glow */
+  .scribe-cursor[data-state="candle"] .scribe-cursor-glow {
+    top: -46px;
+    left: -46px;
+    width: 92px;
+    height: 92px;
+    background: radial-gradient(circle, rgba(246, 190, 89, 0.52) 0%, rgba(223, 154, 63, 0.22) 38%, transparent 72%);
+    animation: scribe-candle-flare 2.1s ease-in-out infinite;
+  }
+  .scribe-cursor[data-state="candle"] .scribe-cursor-ring {
+    top: -21px;
+    left: -21px;
+    width: 42px;
+    height: 42px;
+    border-color: #F6BE59;
+    opacity: 0.85;
+  }
+  .scribe-cursor[data-state="candle"] .scribe-cursor-diamond {
+    background: #FFF2C6;
+    border-color: #DF9A3F;
+    box-shadow: 0 0 12px rgba(246, 190, 89, 0.9);
+  }
+
+  /* Write: crisp upright quill-nib / I-beam indicator */
+  .scribe-cursor[data-state="write"] .scribe-cursor-diamond {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.4);
+  }
+  .scribe-cursor[data-state="write"] .scribe-cursor-ibeam {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .scribe-cursor[data-state="write"] .scribe-cursor-ring,
+  .scribe-cursor[data-state="write"] .scribe-svg-compass,
+  .scribe-cursor[data-state="write"] .scribe-cursor-glow {
+    opacity: 0;
   }
 }

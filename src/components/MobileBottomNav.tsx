@@ -46,6 +46,12 @@ export function MobileBottomNav({
   const nextId =
     currentIdx < CHAPTER_ORDER.length - 1 ? CHAPTER_ORDER[currentIdx + 1] : null;
 
+  const activeChapterNum = CHAPTERS.findIndex((c) => c.id === activeChapter) + 1;
+  const currentIndicatorLabel =
+    activeChapter === 'cover' || activeChapterNum <= 0
+      ? 'Welcome'
+      : `Chapter ${activeChapterNum} / ${CHAPTERS.length}`;
+
   const handleSelect = (id: ChapterId) => {
     onNavigate(id);
     setDrawerOpen(false);
@@ -70,19 +76,18 @@ export function MobileBottomNav({
             ← Prev
           </button>
 
-          {/* Center: Chapters (X/6) pill button */}
+          {/* Center: Active Chapter Indicator / Drawer Trigger */}
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
             aria-controls="mobile-chapter-drawer"
+            aria-label={`Open chapters index. Currently on ${currentIndicatorLabel}`}
             className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 text-[11px] font-semibold tracking-[0.06em] text-[#f6e8cf] shadow-sm transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
             style={{ fontFamily: 'var(--font-mono)' }}
           >
             <BookOpen className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              Chapters ({visitedChapters.length}/{CHAPTERS.length})
-            </span>
+            <span>{currentIndicatorLabel}</span>
           </button>
 
           {/* Right: Next */}
@@ -141,7 +146,7 @@ export function MobileBottomNav({
                     className="text-xl font-semibold tracking-[0.06em] text-[var(--ink-primary)]"
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
-                    Chapters ({visitedChapters.length}/{CHAPTERS.length})
+                    Chapters · {currentIndicatorLabel}
                   </h2>
                 </div>
                 <button

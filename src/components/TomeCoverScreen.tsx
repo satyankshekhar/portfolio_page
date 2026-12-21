@@ -8,6 +8,7 @@ import { CandleToggle } from './CandleToggle';
 
 interface TomeCoverScreenProps {
   theme: ThemeMode;
+  justResealed?: boolean;
   onToggleTheme: () => void;
   onSealOpened: () => void;
   onSkipToQuickView: () => void;
@@ -20,6 +21,7 @@ interface TomeCoverScreenProps {
  */
 export function TomeCoverScreen({
   theme,
+  justResealed = false,
   onToggleTheme,
   onSealOpened,
   onSkipToQuickView,
@@ -90,12 +92,22 @@ export function TomeCoverScreen({
           </div>
 
           <motion.div
+            initial={
+              justResealed
+                ? prefersReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0.72, scale: 0.96 }
+                : false
+            }
             animate={
               isCoverSwinging && !prefersReduced
                 ? { rotateY: -136, opacity: [1, 1, 0.2], scale: [1, 0.99, 0.97] }
                 : { rotateY: 0, opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.86, ease: [0.36, 0.08, 0.22, 1] }}
+            transition={{
+              duration: justResealed && !isCoverSwinging ? (prefersReduced ? 0.2 : 0.34) : 0.86,
+              ease: [0.36, 0.08, 0.22, 1],
+            }}
             style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
             className="leather-tome-cover relative z-10 flex h-full w-full overflow-hidden rounded-[6px] rounded-l-[4px] border border-[#B49355]/60"
           >
@@ -158,7 +170,11 @@ export function TomeCoverScreen({
 
               {/* Lower thumb-zone red SS wax seal (86px x 86px >= 76px) + Quick Resume */}
               <div className="relative z-10 flex w-full flex-col items-center gap-4 pb-1">
-                <BreakingWaxSeal phase={sealPhase} onBreak={handleBreakSeal} />
+                <BreakingWaxSeal
+                  phase={sealPhase}
+                  onBreak={handleBreakSeal}
+                  animateStampIn={justResealed}
+                />
 
                 <div className="flex w-full items-center justify-center gap-4 border-t border-[#B49355]/25 pt-3.5">
                   <button
@@ -217,12 +233,22 @@ export function TomeCoverScreen({
 
           {/* Leather front cover */}
           <motion.div
+            initial={
+              justResealed
+                ? prefersReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0.72, scale: 0.96 }
+                : false
+            }
             animate={
               isCoverSwinging && !prefersReduced
                 ? { rotateY: -138, opacity: [1, 1, 0.25], scale: [1, 0.99, 0.97] }
                 : { rotateY: 0, opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.88, ease: [0.36, 0.08, 0.22, 1] }}
+            transition={{
+              duration: justResealed && !isCoverSwinging ? (prefersReduced ? 0.2 : 0.34) : 0.88,
+              ease: [0.36, 0.08, 0.22, 1],
+            }}
             style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
             className="leather-tome-cover relative z-10 overflow-hidden rounded-[6px] rounded-l-[4px] border border-[#B49355]/55"
           >
@@ -286,7 +312,11 @@ export function TomeCoverScreen({
 
                 {/* Red Wax Seal */}
                 <div className="relative z-10 pt-2">
-                  <BreakingWaxSeal phase={sealPhase} onBreak={handleBreakSeal} />
+                  <BreakingWaxSeal
+                    phase={sealPhase}
+                    onBreak={handleBreakSeal}
+                    animateStampIn={justResealed}
+                  />
                 </div>
               </div>
             </div>
@@ -296,6 +326,7 @@ export function TomeCoverScreen({
         <button
           type="button"
           onClick={onSkipToQuickView}
+          data-cursor="link"
           className="mt-8 border-b border-transparent pb-0.5 text-[11px] uppercase tracking-[0.18em] text-[#b9a582]/85 transition-colors hover:border-[#B49355]/70 hover:text-[#e6c77e] cursor-pointer"
           style={{ fontFamily: 'var(--font-mono)' }}
         >

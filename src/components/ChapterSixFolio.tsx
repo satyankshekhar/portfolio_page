@@ -16,6 +16,8 @@ interface ChapterSixFolioProps {
   prevTarget: { id: ChapterId; label: string } | null;
   onNavigate: (chapterId: ChapterId) => void;
   onOpenResume: () => void;
+  onResealCover: () => void;
+  isClosing?: boolean;
 }
 
 const CONTACT_EMAIL = 'satyank.shekhar14@gmail.com';
@@ -61,6 +63,8 @@ export function ChapterSixFolio({
   prevTarget,
   onNavigate,
   onOpenResume,
+  onResealCover,
+  isClosing = false,
 }: ChapterSixFolioProps) {
   const prefersReduced = useReducedMotion();
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -106,70 +110,126 @@ export function ChapterSixFolio({
   })();
 
   return (
-    <div className="folio-book-frame mx-auto w-full max-w-[1060px]">
-      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 px-5 py-8 md:px-12 md:py-14 lg:px-16">
+    <div className="folio-book-frame mx-auto w-full max-w-[1060px] md:max-w-none">
+      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 px-5 py-8 md:rounded-none md:border-0 md:px-14 md:pt-12 md:pb-12">
         <CornerFlourish position="tl" className="hidden sm:block absolute top-4 left-4 h-6 w-6" />
         <CornerFlourish position="tr" className="hidden sm:block absolute top-4 right-4 h-6 w-6" />
         <CornerFlourish position="bl" className="hidden sm:block absolute bottom-4 left-4 h-6 w-6" />
         <CornerFlourish position="br" className="hidden sm:block absolute bottom-4 right-4 h-6 w-6" />
 
-        <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
-          <p
-            className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--gold-accent)]"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            Chapter VI — Contact
-          </p>
-          <h1
-            className="mt-3 text-2xl font-semibold tracking-[0.05em] text-[var(--ink-primary)] sm:text-4xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            The last page is still blank.
-          </h1>
-          <p className="mt-2.5 text-[18.5px] italic text-[var(--ink-secondary)]">
-            Maybe the next project starts with a quick conversation.
-          </p>
+        <div className="relative z-10 grid grid-cols-1 gap-8 md:min-h-[580px] md:grid-cols-2 md:gap-0">
+          {/* LEFT PAGE (11): Quiet Note + Direct Links + Quick Resume (mobile stacks Header -> Form -> Links) */}
+          <div className="contents md:flex md:flex-col md:items-start md:justify-between md:pr-12 md:text-left">
+            <div className="contents md:block md:w-full">
+              <div className="order-1 text-center md:text-left">
+                <p
+                  className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--gold-accent)]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  Chapter VI — Contact
+                </p>
+                <h1
+                  className="mt-3 text-2xl font-semibold leading-snug tracking-[0.05em] text-[var(--ink-primary)] sm:text-[32px]"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  The last page is still blank.
+                </h1>
+                <p className="mt-2.5 text-[18.5px] italic text-[var(--ink-secondary)]">
+                  Maybe the next project starts with a quick conversation.
+                </p>
 
-          <EngravedDivider className="my-8 w-full max-w-md" />
+                <EngravedDivider className="mx-auto mt-6 max-w-md md:mx-0 md:mb-6" />
+              </div>
 
-          {/* Inkwell & Quill + Simple Lined Parchment Form */}
-          <div className="grid w-full grid-cols-1 items-center gap-7 md:grid-cols-[150px_1fr]">
-            <div className="flex flex-col items-center justify-center">
-              <svg
-                viewBox="0 0 140 150"
-                className="h-28 w-28 sm:h-32 sm:w-32"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M72 92 C86 58, 108 30, 126 16 C116 42, 102 68, 78 96"
-                  fill="var(--parchment-light)"
-                  fillOpacity="0.65"
-                  stroke="var(--ink-primary)"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M72 96 C88 66, 106 38, 124 18"
-                  stroke="var(--gold-accent)"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                />
-                <rect x="52" y="84" width="32" height="10" rx="2" fill="var(--gold-soft)" stroke="var(--gold-accent)" strokeWidth="1.3" />
-                <path
-                  d="M46 94 H90 L100 112 V132 C100 135, 97 138, 93 138 H43 C39 138, 36 135, 36 132 V112 Z"
-                  fill="var(--wax-accent)"
-                  fillOpacity="0.18"
-                  stroke="var(--ink-primary)"
-                  strokeWidth="1.35"
-                />
-                <path
-                  d="M39 114 H97 V131 C97 133, 95 135, 92 135 H44 C41 135, 39 133, 39 131 Z"
-                  fill="var(--ink-primary)"
-                  fillOpacity="0.78"
-                />
-                <ellipse cx="68" cy="141" rx="36" ry="4" fill="var(--gold-soft)" opacity="0.55" />
-              </svg>
+              <p className="hidden md:block md:codex-dropcap text-[17.5px] leading-[1.72] text-[var(--ink-primary)]">
+                Thank you for flipping through this folio. Whether you have an engineering role, a research idea, or just want to talk about software systems and AI, I'm always happy to hear from you.
+              </p>
+
+              {/* Direct Links: 2-column grid on mobile (below form), tidy grid on desktop Left Page */}
+              <div className="order-3 grid w-full grid-cols-2 gap-2.5 md:mt-6">
+                {DIRECT_LINKS.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    data-cursor="link"
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/50 px-3 py-2 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] md:justify-start cursor-pointer ${
+                      link.id === 'email' ? 'col-span-2' : ''
+                    }`}
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    {renderIcon(link.id)}
+                    <span className="truncate">{link.label}</span>
+                  </a>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  data-cursor="link"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--gold-hairline)] px-3 py-2 text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--gold-accent)] hover:text-[var(--ink-primary)] md:justify-start cursor-pointer"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--forest-accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+                  <span>{copied ? 'Copied!' : 'Copy Email'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  data-cursor="inspect"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Quick Resume</span>
+                </button>
+              </div>
             </div>
+
+            <p className="mt-6 hidden border-t border-[var(--gold-hairline)]/50 pt-3 text-[14px] italic text-[var(--ink-muted)] md:block w-full">
+              Margin note — usually replies within a day.
+            </p>
+          </div>
+
+          {/* RIGHT PAGE (12): Inkwell & Quill + Lined Parchment Letter Form */}
+          <div className="order-2 flex flex-col items-center justify-center md:order-none md:pl-12">
+            {/* Inkwell & Feather Quill */}
+            <svg
+              viewBox="0 0 140 150"
+              className="mb-4 h-24 w-24 sm:h-28 sm:w-28"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M72 92 C86 58, 108 30, 126 16 C116 42, 102 68, 78 96"
+                fill="var(--parchment-light)"
+                fillOpacity="0.65"
+                stroke="var(--ink-primary)"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M72 96 C88 66, 106 38, 124 18"
+                stroke="var(--gold-accent)"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+              <rect x="52" y="84" width="32" height="10" rx="2" fill="var(--gold-soft)" stroke="var(--gold-accent)" strokeWidth="1.3" />
+              <path
+                d="M46 94 H90 L100 112 V132 C100 135, 97 138, 93 138 H43 C39 138, 36 135, 36 132 V112 Z"
+                fill="var(--wax-accent)"
+                fillOpacity="0.18"
+                stroke="var(--ink-primary)"
+                strokeWidth="1.35"
+              />
+              <path
+                d="M39 114 H97 V131 C97 133, 95 135, 92 135 H44 C41 135, 39 133, 39 131 Z"
+                fill="var(--ink-primary)"
+                fillOpacity="0.78"
+              />
+              <ellipse cx="68" cy="141" rx="36" ry="4" fill="var(--gold-soft)" opacity="0.55" />
+            </svg>
 
             <div className="w-full text-left">
               <AnimatePresence mode="wait">
@@ -252,6 +312,7 @@ export function ChapterSixFolio({
                           value={form.name}
                           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                           placeholder="Your name"
+                          data-cursor="write"
                           className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-base)]/85 px-3 py-2 text-[16px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--wax-accent)] focus:outline-none md:min-h-0 md:text-[15.5px]"
                         />
                       </label>
@@ -267,6 +328,7 @@ export function ChapterSixFolio({
                           value={form.email}
                           onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                           placeholder="you@example.com"
+                          data-cursor="write"
                           className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-base)]/85 px-3 py-2 text-[16px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--wax-accent)] focus:outline-none md:min-h-0 md:text-[15.5px]"
                         />
                       </label>
@@ -280,18 +342,21 @@ export function ChapterSixFolio({
                         Message *
                       </span>
                       <textarea
-                        rows={4}
+                        rows={5}
                         required
                         value={form.message}
                         onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                         placeholder="Write a short note..."
+                        data-cursor="write"
                         className="mt-1 w-full resize-y rounded-[2px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-base)]/85 px-3 py-2.5 text-[16px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--wax-accent)] focus:outline-none md:py-2 md:text-[15.5px]"
                       />
                     </label>
 
                     <button
                       type="submit"
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:w-auto md:py-2 md:text-[11px] cursor-pointer"
+                      data-cursor="seal"
+                      data-cursor-label="SEAL"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:py-2.5 md:text-[11px] cursor-pointer"
                       style={{ fontFamily: 'var(--font-mono)' }}
                     >
                       <Send className="h-3.5 w-3.5" />
@@ -303,45 +368,28 @@ export function ChapterSixFolio({
             </div>
           </div>
 
-          <EngravedDivider className="my-8 w-full" />
-
-          {/* Direct Links Row: 2-column icon-pill grid on mobile, inline flex row on desktop */}
-          <div className="grid w-full grid-cols-2 gap-2.5 md:flex md:flex-wrap md:items-center md:justify-center">
-            {DIRECT_LINKS.map((link) => (
-              <a
-                key={link.id}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/50 px-3 py-2 text-[11px] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] md:min-h-0 ${
-                  link.id === 'email' ? 'col-span-2 md:col-span-1' : ''
-                }`}
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                {renderIcon(link.id)}
-                <span className="truncate">{link.label}</span>
-              </a>
-            ))}
-
-            <button
+          {/* Quiet closing epilogue & "Close & Re-Seal Book" button */}
+          <div className="order-4 mt-2 flex flex-col items-center justify-center gap-3.5 border-t border-[var(--gold-hairline)]/65 pt-6 text-center md:order-none md:col-span-2 md:mt-8 md:pt-6">
+            <p className="text-[15.5px] italic text-[var(--ink-muted)]">
+              The next chapter is yet to be written.
+            </p>
+            <motion.button
               type="button"
-              onClick={handleCopy}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--gold-hairline)] px-3 py-2 text-[11px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--gold-accent)] hover:text-[var(--ink-primary)] md:min-h-0 cursor-pointer"
+              onClick={onResealCover}
+              disabled={isClosing}
+              data-cursor="seal"
+              data-cursor-label="SEAL"
+              whileHover={prefersReduced || isClosing ? undefined : { y: -1, scale: 1.02 }}
+              whileTap={prefersReduced || isClosing ? undefined : { scale: 0.98 }}
+              aria-label="Close and re-seal book to return to the cover"
+              className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-sm border border-[var(--gold-accent)]/80 bg-[var(--parchment-light)]/45 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] shadow-sm transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/70 hover:text-[var(--wax-accent)] disabled:opacity-60 cursor-pointer"
               style={{ fontFamily: 'var(--font-mono)' }}
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-[var(--forest-accent)]" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'Copied!' : 'Copy Email'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenResume}
-              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 cursor-pointer"
-              style={{ fontFamily: 'var(--font-mono)' }}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Quick Resume</span>
-            </button>
+              <span className="transition-transform duration-200 group-hover:scale-105">
+                <WaxSeal monogram="SS" size="sm" className="!h-7 !w-7 !text-[9px]" />
+              </span>
+              <span>Close & Re-Seal Book</span>
+            </motion.button>
           </div>
         </div>
 
@@ -353,6 +401,7 @@ export function ChapterSixFolio({
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
             className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            data-cursor="turn-prev"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

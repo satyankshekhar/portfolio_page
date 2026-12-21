@@ -49,6 +49,7 @@ export function ReturnVisitorToast({
               <button
                 type="button"
                 onClick={() => onResume(returnTarget)}
+                data-cursor="turn-next"
                 className="inline-flex min-h-[44px] items-center rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.1em] text-[#f5e7cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:px-3 md:py-1.5 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
@@ -57,6 +58,7 @@ export function ReturnVisitorToast({
               <button
                 type="button"
                 onClick={onDismiss}
+                data-cursor="link"
                 aria-label="Dismiss welcome note"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:text-[var(--wax-accent)] md:h-7 md:w-7 cursor-pointer"
               >

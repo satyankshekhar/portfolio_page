@@ -172,81 +172,144 @@ export function ChapterThreeFolio({
             </div>
           </div>
 
-          {/* ================= DESKTOP (`md:` and above): 100% UNCHANGED ================= */}
-          <div className="hidden md:grid mt-6 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {PROJECTS.map((project, idx) => (
-              <motion.button
-                key={project.id}
-                type="button"
-                onClick={() => setSelectedId(project.id)}
-                whileHover={prefersReduced ? undefined : { y: -3 }}
-                whileTap={prefersReduced ? undefined : { scale: 0.99 }}
-                className={`group flex flex-col overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-light)]/25 text-left transition-all hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/45 hover:shadow-[0_10px_24px_rgba(48,37,28,0.16)] cursor-pointer ${
-                  idx === 0 ? 'lg:col-span-2' : ''
-                }`}
-              >
-                <div className="relative flex h-28 items-center justify-center border-b border-[var(--gold-hairline)]/60 bg-[var(--parchment-base)]/45 p-3">
-                  <ProjectEmblem
-                    id={project.id}
-                    className="h-full w-full max-w-[210px] transition-transform duration-300 group-hover:scale-[1.05]"
-                  />
-                  <span
-                    className="absolute top-2 left-2.5 text-[10px] font-semibold text-[var(--gold-accent)]"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+          {/* ================= DESKTOP (`md:`+): Balanced Two-Page Spread (Pages 05–06) ================= */}
+          <div className="hidden md:grid min-h-[600px] grid-cols-2">
+            {/* LEFT PAGE (05): Chapter Intro (Drop Cap) + 2 Featured Artifacts */}
+            <div className="flex flex-col justify-between gap-4 pr-10 pt-5">
+              <div className="space-y-4">
+                <p className="codex-dropcap text-[17.5px] leading-[1.7] text-[var(--ink-primary)]">
+                  The projects in this chapter started as practical questions—how to turn an open-ended query into a cited report, how to book a meeting from a chat, and how to push C++ code onto a GPU for real speed. Click any pedestal to open its notes and blueprint diagram.
+                </p>
+
+                {PROJECTS.slice(0, 2).map((project) => (
+                  <motion.button
+                    key={project.id}
+                    type="button"
+                    onClick={() => setSelectedId(project.id)}
+                    data-cursor="inspect"
+                    whileHover={prefersReduced ? undefined : { y: -2 }}
+                    className="group flex w-full flex-col overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-light)]/25 text-left transition-all hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/45 hover:shadow-[0_10px_22px_rgba(48,37,28,0.14)] cursor-pointer"
                   >
-                    {project.roman}
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div>
-                    <h2
-                      className="text-[17.5px] font-semibold leading-snug tracking-[0.03em] text-[var(--ink-primary)] transition-colors group-hover:text-[var(--wax-accent)]"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      {project.title}
-                    </h2>
-                    <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink-secondary)]">
-                      {project.summary}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--gold-hairline)]/60 pt-2.5">
-                    <div className="flex flex-wrap gap-1">
-                      {project.tech.slice(0, 3).map((t) => (
+                    <div className="flex items-center gap-4 p-4">
+                      <div className="relative flex h-24 w-32 shrink-0 items-center justify-center rounded-[2px] border border-[var(--gold-hairline)]/65 bg-[var(--parchment-base)]/45 p-2">
+                        <ProjectEmblem
+                          id={project.id}
+                          className="h-full w-full transition-transform duration-300 group-hover:scale-[1.05]"
+                        />
                         <span
-                          key={t}
-                          className="rounded-[2px] border border-[var(--gold-hairline)]/70 px-1.5 py-0.5 text-[9.5px] text-[var(--ink-primary)]"
+                          className="absolute top-1 left-1.5 text-[9px] font-semibold text-[var(--gold-accent)]"
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
-                          {t}
+                          {project.roman}
                         </span>
-                      ))}
-                      {project.tech.length > 3 && (
-                        <span
-                          className="px-1 py-0.5 text-[9.5px] text-[var(--ink-muted)]"
-                          style={{ fontFamily: 'var(--font-mono)' }}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h2
+                          className="text-[16.5px] font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--wax-accent)]"
+                          style={{ fontFamily: 'var(--font-display)' }}
                         >
-                          +{project.tech.length - 3}
-                        </span>
-                      )}
+                          {project.title}
+                        </h2>
+                        <p className="mt-1 text-[14.5px] leading-snug text-[var(--ink-secondary)]">
+                          {project.summary}
+                        </p>
+                      </div>
                     </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-[var(--gold-hairline)]/60 bg-[var(--gold-soft)]/35 px-4 py-1.5">
+                      <div className="flex flex-wrap gap-1">
+                        {project.tech.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-[2px] border border-[var(--gold-hairline)]/70 px-1.5 py-0.5 text-[9px] text-[var(--ink-primary)]"
+                            style={{ fontFamily: 'var(--font-mono)' }}
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <span
+                        className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--wax-accent)]"
+                        style={{ fontFamily: 'var(--font-mono)' }}
+                      >
+                        Inspect →
+                      </span>
+                    </div>
+                  </motion.button>
+                ))}
+              </div>
 
-                    <span
-                      className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--wax-accent)]"
-                      style={{ fontFamily: 'var(--font-mono)' }}
-                    >
-                      Open →
-                    </span>
-                  </div>
-                </div>
-              </motion.button>
-            ))}
-          </div>
+              <p className="border-t border-[var(--gold-hairline)]/50 pt-3 text-[14px] italic text-[var(--ink-muted)]">
+                Margin note — every project card opens a full modal with a Blueprint View diagram.
+              </p>
+            </div>
 
-          <div className="mt-6 hidden md:flex items-center justify-between px-4 text-[11px] text-[var(--ink-muted)] sm:px-0">
-            <span style={{ fontFamily: 'var(--font-mono)' }}>p. 5</span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>p. 6</span>
+            {/* RIGHT PAGE (06): Remaining 3 Artifacts */}
+            <div className="flex flex-col justify-between gap-4 pl-10 pt-5">
+              <div className="space-y-4">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ink-muted)]"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  Continued · Plates III – V
+                </p>
+
+                {PROJECTS.slice(2).map((project) => (
+                  <motion.button
+                    key={project.id}
+                    type="button"
+                    onClick={() => setSelectedId(project.id)}
+                    data-cursor="inspect"
+                    whileHover={prefersReduced ? undefined : { y: -2 }}
+                    className="group flex w-full flex-col overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/75 bg-[var(--parchment-light)]/25 text-left transition-all hover:border-[var(--wax-accent)] hover:bg-[var(--gold-soft)]/45 hover:shadow-[0_10px_22px_rgba(48,37,28,0.14)] cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4 p-3.5">
+                      <div className="relative flex h-20 w-28 shrink-0 items-center justify-center rounded-[2px] border border-[var(--gold-hairline)]/65 bg-[var(--parchment-base)]/45 p-2">
+                        <ProjectEmblem
+                          id={project.id}
+                          className="h-full w-full transition-transform duration-300 group-hover:scale-[1.05]"
+                        />
+                        <span
+                          className="absolute top-1 left-1.5 text-[9px] font-semibold text-[var(--gold-accent)]"
+                          style={{ fontFamily: 'var(--font-mono)' }}
+                        >
+                          {project.roman}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h2
+                          className="text-[16px] font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--wax-accent)]"
+                          style={{ fontFamily: 'var(--font-display)' }}
+                        >
+                          {project.title}
+                        </h2>
+                        <p className="mt-1 text-[14px] leading-snug text-[var(--ink-secondary)]">
+                          {project.summary}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-[var(--gold-hairline)]/60 bg-[var(--gold-soft)]/35 px-4 py-1.5">
+                      <div className="flex flex-wrap gap-1">
+                        {project.tech.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-[2px] border border-[var(--gold-hairline)]/70 px-1.5 py-0.5 text-[9px] text-[var(--ink-primary)]"
+                            style={{ fontFamily: 'var(--font-mono)' }}
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <span
+                        className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--wax-accent)]"
+                        style={{ fontFamily: 'var(--font-mono)' }}
+                      >
+                        Inspect →
+                      </span>
+                    </div>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -258,6 +321,7 @@ export function ChapterThreeFolio({
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
             className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            data-cursor="turn-prev"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -270,6 +334,7 @@ export function ChapterThreeFolio({
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
             className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            data-cursor="turn-next"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

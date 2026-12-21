@@ -96,3 +96,44 @@ export function isPlayableChapterId(value: string | null): value is PlayableChap
   if (!value) return false;
   return PLAYABLE_CHAPTER_IDS.includes(value as PlayableChapterId);
 }
+
+export interface SpreadMeta {
+  leftPage: string;
+  rightPage: string;
+  rightHeader: string;
+  footerLabel: string;
+}
+
+/** Authentic folio numbering & running headers for each desktop open spread. */
+export function getSpreadMeta(chapterId: ChapterId): SpreadMeta {
+  if (chapterId === 'cover') {
+    return {
+      leftPage: 'i',
+      rightPage: 'ii',
+      rightHeader: 'WELCOME & PROLOGUE',
+      footerLabel: 'FRONTISPIECE • PAGES i–ii',
+    };
+  }
+
+  const idx = CHAPTERS.findIndex((chapter) => chapter.id === chapterId);
+  const meta = CHAPTERS[idx];
+  if (idx < 0 || !meta) {
+    return {
+      leftPage: 'i',
+      rightPage: 'ii',
+      rightHeader: 'WELCOME & PROLOGUE',
+      footerLabel: 'FRONTISPIECE • PAGES i–ii',
+    };
+  }
+
+  const leftNum = String(idx * 2 + 1).padStart(2, '0');
+  const rightNum = String(idx * 2 + 2).padStart(2, '0');
+  const chNum = idx + 1;
+
+  return {
+    leftPage: leftNum,
+    rightPage: rightNum,
+    rightHeader: `CHAPTER ${meta.roman} — ${meta.title.toUpperCase()}`,
+    footerLabel: `CHAPTER ${chNum} OF ${CHAPTERS.length} • PAGES ${leftNum}–${rightNum}`,
+  };
+}

@@ -127,6 +127,7 @@ export function SecretJourneyMap() {
                 tabIndex={0}
                 aria-label={`${pin.label} (${pin.years})`}
                 aria-pressed={isSelected}
+                data-cursor="inspect"
                 className="cursor-pointer outline-none"
               >
                 {isSelected && (
@@ -196,6 +197,7 @@ export function SecretJourneyMap() {
               type="button"
               onClick={() => setSelectedId(pin.id)}
               aria-pressed={isSelected}
+              data-cursor="inspect"
               className={`min-h-[44px] rounded-sm border px-2 py-1.5 text-[10.5px] font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
                 isSelected
                   ? 'border-[var(--wax-accent)] bg-[var(--wax-accent)] text-[#f6e8cf]'

@@ -9,7 +9,7 @@ import {
 } from '../data/disciplines';
 import type { ChapterId } from '../types/codex';
 import { BrassGearEmblem } from './BrassGearEmblem';
-import { CornerFlourish, EngravedDivider } from './FolioDecor';
+import { CornerFlourish } from './FolioDecor';
 
 interface ChapterTwoFolioProps {
   prevTarget: { id: ChapterId; label: string } | null;
@@ -95,6 +95,7 @@ export function ChapterTwoFolio({
                 }}
                 onMouseEnter={() => setSelectedSkillId(skill.id)}
                 onFocus={() => setSelectedSkillId(skill.id)}
+                data-cursor="gear"
                 whileHover={prefersReduced ? undefined : { y: -1 }}
                 aria-pressed={isSelected}
                 className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
@@ -274,70 +275,61 @@ export function ChapterTwoFolio({
           })}
         </div>
 
-        {/* ================= DESKTOP (`md:` and above): 100% UNCHANGED ================= */}
-        <div className="hidden md:grid relative z-10 grid-cols-1 lg:grid-cols-[1fr_28px_1fr]">
+        {/* ================= DESKTOP (`md:` and above): Balanced Two-Page Spread (Pages 03–04) ================= */}
+        <div className="hidden md:grid relative z-10 min-h-[600px] grid-cols-2">
+          {/* LEFT PAGE (03): Languages + AI & ML quadrants */}
           <section
             aria-label="Languages and AI skills"
-            className="flex flex-col gap-5 p-6 sm:p-8 lg:p-9 lg:pr-6"
+            className="flex flex-col justify-between gap-5 p-9 pr-12"
           >
-            {leftCategories.map(renderDesktopSection)}
+            <div className="flex flex-col gap-5">
+              {leftCategories.map(renderDesktopSection)}
+            </div>
+            <p className="border-t border-[var(--gold-hairline)]/50 pt-3 text-[14px] italic text-[var(--ink-muted)]">
+              Margin note — C++ keeps problem solving sharp; Python powers most research and AI builds.
+            </p>
           </section>
 
-          <div className="hidden lg:block folio-spine-gutter relative" aria-hidden="true">
-            <div className="absolute inset-y-10 left-1/2 flex -translate-x-1/2 flex-col justify-between">
-              {[0, 1, 2].map((stitch) => (
-                <span
-                  key={stitch}
-                  className="h-3 w-[1.5px] rounded-full bg-[var(--ink-muted)]/35"
-                />
-              ))}
-            </div>
-          </div>
-
+          {/* RIGHT PAGE (04): Backend & Databases + Systems/Tools quadrants + Selected Tool Note box */}
           <section
             aria-label="Backend, databases, systems and tools"
-            className="flex flex-col gap-5 p-6 sm:p-8 lg:p-9 lg:pl-6"
+            className="flex flex-col justify-between gap-5 p-9 pl-12"
           >
-            {rightCategories.map(renderDesktopSection)}
-          </section>
-        </div>
+            <div className="flex flex-col gap-5">
+              {rightCategories.map(renderDesktopSection)}
+            </div>
 
-        {/* Desktop Short 1-Line Usage Note Bar */}
-        <div className="hidden md:block relative z-10 px-6 pb-8 sm:px-8 lg:px-11 lg:pb-10">
-          <EngravedDivider className="mb-4" />
-          <motion.div
-            key={activeSkill.id}
-            initial={prefersReduced ? false : { opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18 }}
-            aria-live="polite"
-            className="flex flex-col justify-between gap-2 rounded-sm border border-[var(--gold-accent)]/80 bg-[var(--gold-soft)]/55 px-4 py-3.5 sm:flex-row sm:items-center"
-          >
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-2">
+            {/* Pinned Selected Tool Note box on bottom of Right Page */}
+            <motion.div
+              key={activeSkill.id}
+              initial={prefersReduced ? false : { opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              aria-live="polite"
+              className="rounded-sm border border-[var(--gold-accent)]/85 bg-[var(--gold-soft)]/60 px-4 py-3.5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span
-                  className="text-[13px] font-semibold text-[var(--wax-accent)]"
+                  className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--wax-accent)]"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
-                  {activeSkill.name}
+                  Selected Tool Note
                 </span>
                 <span
-                  className="text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]"
+                  className="text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {activeSkill.category}
                 </span>
               </div>
-              <p className="mt-1 text-[16px] leading-snug text-[var(--ink-primary)]">
+              <p className="mt-1 text-[15.5px] leading-snug text-[var(--ink-primary)]">
+                <strong style={{ fontFamily: 'var(--font-mono)' }} className="text-[13px]">
+                  {activeSkill.name}:
+                </strong>{' '}
                 {activeSkill.note}
               </p>
-            </div>
-          </motion.div>
-
-          <div className="mt-4 flex items-center justify-between px-4 text-[11px] text-[var(--ink-muted)] sm:px-0">
-            <span style={{ fontFamily: 'var(--font-mono)' }}>p. 3</span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>p. 4</span>
-          </div>
+            </motion.div>
+          </section>
         </div>
 
         {prevTarget && (
@@ -348,6 +340,7 @@ export function ChapterTwoFolio({
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
             className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            data-cursor="turn-prev"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -360,6 +353,7 @@ export function ChapterTwoFolio({
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
             className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            data-cursor="turn-next"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

@@ -184,6 +184,7 @@ export function ProjectModal({
                 <button
                   type="button"
                   onClick={() => setShowBlueprint((prev) => !prev)}
+                  data-cursor="inspect"
                   aria-pressed={showBlueprint}
                   className={`hidden md:inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                     showBlueprint
@@ -200,6 +201,7 @@ export function ProjectModal({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor="link"
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:w-auto md:py-1.5"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
@@ -259,6 +261,7 @@ export function ProjectModal({
               <button
                 type="button"
                 onClick={onPrev}
+                data-cursor="turn-prev"
                 className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-[var(--gold-hairline)] px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--gold-accent)] hover:bg-[var(--gold-soft)] md:min-h-0 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
@@ -274,6 +277,7 @@ export function ProjectModal({
               <button
                 type="button"
                 onClick={onNext}
+                data-cursor="turn-next"
                 className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-[var(--gold-accent)] bg-[var(--gold-soft)] px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] md:min-h-0 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >

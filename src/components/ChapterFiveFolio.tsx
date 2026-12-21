@@ -147,82 +147,150 @@ export function ChapterFiveFolio({
           })}
         </div>
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[310px_28px_1fr]">
-          {/* Left Tabs (Desktop/Tablet `md:`+) */}
-          <aside className="hidden md:flex flex-col justify-between p-6 sm:p-8 lg:p-8 lg:pr-5">
-            <div className="space-y-3">
+        <div className="relative z-10 grid grid-cols-1 md:min-h-[600px] md:grid-cols-2">
+          {/* Left Page (09): Selectable 3 Notes + Subtle Margin Note + Hidden Note Cipher Flap */}
+          <aside className="hidden md:flex flex-col justify-between p-9 pr-12">
+            <div className="space-y-4">
               <p
                 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--wax-accent)]"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
-                Notebook Tabs
+                Notebook Tabs · Select a Note
               </p>
-              {MARGIN_NOTES.map((note) => {
-                const isActive = note.id === activeNote.id;
-                return (
-                  <button
-                    key={note.id}
-                    type="button"
-                    onClick={() => setSelectedId(note.id)}
-                    aria-pressed={isActive}
-                    className={`w-full rounded-sm border p-3.5 text-left transition-all cursor-pointer ${
-                      isActive
-                        ? 'border-[var(--wax-accent)] bg-[var(--wax-accent)]/12 shadow-[inset_3px_0_0_var(--wax-accent)]'
-                        : 'border-[var(--gold-hairline)]/70 bg-[var(--parchment-light)]/22 hover:border-[var(--gold-accent)] hover:bg-[var(--gold-soft)]/50'
-                    }`}
-                  >
-                    <span
-                      className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--wax-accent)]"
-                      style={{ fontFamily: 'var(--font-mono)' }}
+              <div className="space-y-3">
+                {MARGIN_NOTES.map((note) => {
+                  const isActive = note.id === activeNote.id;
+                  return (
+                    <button
+                      key={note.id}
+                      type="button"
+                      onClick={() => setSelectedId(note.id)}
+                      data-cursor="link"
+                      aria-pressed={isActive}
+                      className={`w-full rounded-sm border p-3.5 text-left transition-all cursor-pointer ${
+                        isActive
+                          ? 'border-[var(--wax-accent)] bg-[var(--wax-accent)]/12 shadow-[inset_3px_0_0_var(--wax-accent)]'
+                          : 'border-[var(--gold-hairline)]/70 bg-[var(--parchment-light)]/22 hover:border-[var(--gold-accent)] hover:bg-[var(--gold-soft)]/50'
+                      }`}
                     >
-                      {note.label}
-                    </span>
-                    <h2 className="mt-1 text-[16.5px] font-semibold leading-snug text-[var(--ink-primary)]">
-                      {note.title}
-                    </h2>
-                    <span
-                      className="mt-1 block text-[10px] text-[var(--ink-muted)]"
-                      style={{ fontFamily: 'var(--font-mono)' }}
-                    >
-                      {note.tag}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span
+                        className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--wax-accent)]"
+                        style={{ fontFamily: 'var(--font-mono)' }}
+                      >
+                        {note.label}
+                      </span>
+                      <h2 className="mt-1 text-[16.5px] font-semibold leading-snug text-[var(--ink-primary)]">
+                        {note.title}
+                      </h2>
+                      <span
+                        className="mt-1 block text-[10px] text-[var(--ink-muted)]"
+                        style={{ fontFamily: 'var(--font-mono)' }}
+                      >
+                        {note.tag}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="pt-1 text-[14px] italic text-[var(--ink-muted)]">
+                Margin note — short lessons scribbled down right after fixing real bugs and benchmarks.
+              </p>
             </div>
 
-            <div className="mt-6 flex items-center justify-between px-2 text-[11px] text-[var(--ink-muted)] sm:px-0">
-              <span className="italic">Margin Notes</span>
-              <span style={{ fontFamily: 'var(--font-mono)' }}>p. 9</span>
+            {/* Desktop Hidden Note Caesar Cipher Flap on bottom of Left Page (09) */}
+            <div className="mt-6 border-t border-[var(--gold-hairline)]/60 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHiddenOpen((prev) => !prev)}
+                  data-cursor="cipher"
+                  aria-expanded={hiddenOpen}
+                  className="group relative inline-flex items-center gap-2 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--gold-soft)]/55 px-3.5 py-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:text-[var(--wax-accent)] cursor-pointer"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 h-2.5 w-2.5 bg-gradient-to-bl from-[var(--wax-accent)]/55 via-[var(--gold-accent)]/60 to-transparent"
+                  />
+                  <KeyRound className="h-3.5 w-3.5 text-[var(--wax-accent)]" />
+                  <span>Hidden Note</span>
+                </button>
+
+                {hiddenOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setShift(CIPHER_SHIFT)}
+                    data-cursor="cipher"
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--gold-hairline)] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] cursor-pointer"
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    <LockOpen className="h-3 w-3" />
+                    <span>Solve for me</span>
+                  </button>
+                )}
+              </div>
+
+              <AnimatePresence initial={false}>
+                {hiddenOpen && (
+                  <motion.div
+                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-3 rounded-sm border border-[var(--gold-accent)]/80 bg-[#191512] p-3.5 text-[#E8D7B4]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`text-[9.5px] font-semibold uppercase tracking-[0.14em] ${
+                            isSolved ? 'text-[#67E8F9]' : 'text-[#E2C992]'
+                          }`}
+                          style={{ fontFamily: 'var(--font-mono)' }}
+                        >
+                          {isSolved ? 'Decoded!' : `Caesar Shift: ${shift}`}
+                        </span>
+                        <span className="text-[9px] text-[#B8A57E]" style={{ fontFamily: 'var(--font-mono)' }}>
+                          0 – 25
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={25}
+                        value={shift}
+                        onChange={(e) => setShift(Number(e.target.value))}
+                        aria-label="Caesar cipher shift from 0 to 25"
+                        data-cursor="cipher"
+                        className="cipher-slider mt-2.5 w-full cursor-pointer"
+                      />
+                      <p
+                        className={`mt-2.5 rounded-sm border px-3 py-2 text-[13.5px] leading-relaxed ${
+                          isSolved
+                            ? 'border-[#67E8F9]/60 bg-[#141D22] italic text-[#F5E8C8]'
+                            : 'border-[#B49355]/35 bg-[#120F0C] text-[#CBB58A]'
+                        }`}
+                        style={{ fontFamily: isSolved ? 'var(--font-body)' : 'var(--font-mono)' }}
+                      >
+                        “{decoded}”
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </aside>
 
-          {/* Spine Gutter */}
-          <div className="hidden lg:block folio-spine-gutter relative" aria-hidden="true">
-            <div className="absolute inset-y-12 left-1/2 flex -translate-x-1/2 flex-col justify-between">
-              {[0, 1, 2, 3].map((stitch) => (
-                <span
-                  key={stitch}
-                  className="h-3 w-[1.5px] rounded-full bg-[var(--ink-muted)]/35"
-                />
-              ))}
-            </div>
-          </div>
-          <div
-            aria-hidden="true"
-            className="mx-6 h-px bg-gradient-to-r from-transparent via-[var(--gold-hairline)] to-transparent lg:hidden"
-          />
-
-          {/* Right Note Detail + Snippet */}
-          <section className="flex min-w-0 flex-col justify-between p-5 md:p-8 lg:p-8 lg:pl-6">
+          {/* Right Page (10): Open Notebook Page */}
+          <section className="flex min-w-0 flex-col justify-between p-5 md:p-9 md:pl-12">
             <motion.div
               key={activeNote.id}
               initial={prefersReduced ? false : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="space-y-4"
+              className="space-y-5"
             >
-              <div className="border-b border-[var(--gold-hairline)]/65 pb-2.5">
+              <div className="border-b border-[var(--gold-hairline)]/65 pb-3">
                 <span
                   className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--forest-accent)]"
                   style={{ fontFamily: 'var(--font-mono)' }}
@@ -237,11 +305,11 @@ export function ChapterFiveFolio({
                 </h2>
               </div>
 
-              <p className="text-[17.5px] leading-[1.72] text-[var(--ink-primary)]">
+              <p className="md:codex-dropcap text-[17px] leading-[1.74] text-[var(--ink-primary)] md:text-[18px]">
                 {activeNote.body}
               </p>
 
-              <div className="rounded-sm border-l-4 border-[var(--gold-accent)] bg-[var(--gold-soft)]/50 px-4 py-2.5">
+              <div className="rounded-sm border-l-4 border-[var(--gold-accent)] bg-[var(--gold-soft)]/50 px-4 py-3">
                 <p className="text-[15.5px] italic text-[var(--ink-primary)]">
                   Takeaway: {activeNote.takeaway}
                 </p>
@@ -257,7 +325,7 @@ export function ChapterFiveFolio({
                   </span>
                 </div>
                 <pre
-                  className="overflow-x-auto p-3.5 text-[11.5px] leading-[1.6] text-[#EDE0C4]"
+                  className="overflow-x-auto p-4 text-[11.5px] leading-[1.65] text-[#EDE0C4]"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   <code>{activeNote.snippet}</code>
@@ -265,18 +333,14 @@ export function ChapterFiveFolio({
               </div>
             </motion.div>
 
-            <div className="mt-6">
-              <EngravedDivider className="mb-3" />
-              <div className="flex items-center justify-between px-4 text-[11px] text-[var(--ink-muted)] sm:px-0">
-                <span style={{ fontFamily: 'var(--font-mono)' }}>p. 10</span>
-                <span className="italic">Short Engineering Notes</span>
-              </div>
+            <div className="mt-6 hidden md:block">
+              <EngravedDivider />
             </div>
           </section>
         </div>
 
-        {/* Fun Easter Egg: Folded Page Flap ("Hidden Note") */}
-        <div className="relative z-10 border-t border-[var(--gold-hairline)]/65 px-5 pt-4 pb-6 md:px-9 md:pb-8 lg:px-11">
+        {/* Mobile-only Hidden Note flap (desktop version sits inside Left Page 09 above) */}
+        <div className="md:hidden relative z-10 border-t border-[var(--gold-hairline)]/65 px-5 pt-4 pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -367,6 +431,7 @@ export function ChapterFiveFolio({
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
             className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            data-cursor="turn-prev"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -379,6 +444,7 @@ export function ChapterFiveFolio({
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
             className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            data-cursor="turn-next"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

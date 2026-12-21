@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CHAPTER_ORDER } from '../data/chapters';
+import { CHAPTER_ORDER, getSpreadMeta } from '../data/chapters';
 import type { ChapterId } from '../types/codex';
 
 export const FLIP_DURATION_S = 0.65;
@@ -36,22 +36,50 @@ function useIsDesktop(): boolean {
   return isDesktop;
 }
 
-/**
- * Dynamic outer stacked-page edge widths shifting as the reader progresses through the book.
- * Thicker on the right at the start, thicker on the left near the end.
- */
+/** Dynamic stacked paper-edge thickness shifting as the reader moves through the book. */
 function useStackedEdgeWidths(chapterId: ChapterId) {
   const idx = Math.max(0, CHAPTER_ORDER.indexOf(chapterId));
   const maxIdx = Math.max(1, CHAPTER_ORDER.length - 1);
-  const progress = idx / maxIdx; // 0 (Cover) -> 1 (Ch. VI)
-  const leftPx = Math.round(2 + progress * 12); // 2px -> 14px
-  const rightPx = Math.round(14 - progress * 12); // 14px -> 2px
+  const progress = idx / maxIdx; // 0 (Welcome) -> 1 (Ch. VI)
+  const leftPx = Math.round(6 + progress * 10); // 6px -> 16px (5–6 crisp layers)
+  const rightPx = Math.round(16 - progress * 10); // 16px -> 6px
   return { leftPx, rightPx };
 }
 
+function HardcoverCorner({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const posClass =
+    position === 'tl'
+      ? 'top-[2px] left-[2px] rotate-0'
+      : position === 'tr'
+        ? 'top-[2px] right-[2px] rotate-90'
+        : position === 'br'
+          ? 'bottom-[2px] right-[2px] rotate-180'
+          : 'bottom-[2px] left-[2px] -rotate-90';
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 28 28"
+      className={`pointer-events-none absolute z-40 h-7 w-7 text-[#B49355] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] ${posClass}`}
+      fill="none"
+    >
+      <path
+        d="M1 25V4C1 2.34315 2.34315 1 4 1H25L19 7H7V19L1 25Z"
+        fill="rgba(180,147,85,0.28)"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+      <circle cx="4.5" cy="4.5" r="1.2" fill="#E6C77E" />
+    </svg>
+  );
+}
+
 /**
- * Realistic 3D Book Page-Flip Engine with theme-aware dynamic lighting, spine shadow
- * sweep, curved paper crease sheen, stacked page edges, and 200ms reduced-motion fade.
+ * Physical Desktop Open Hardcover Book + 3D Book Page-Flip Engine:
+ * - Mobile (`<768px`): completely unchanged single pocket-journal page swing + right-edge strip.
+ * - Desktop (`md:`+): ~14px dark-leather hardcover frame with embossed gold corners,
+ *   5–6 layered stacked page edges on left & right, realistic center spine gutter crease
+ *   with binding stitches, running headers, outer folio page numbers, and 3D leaf flipping!
  */
 export function BookPageFlipStage({
   restingChapter,
@@ -62,21 +90,7 @@ export function BookPageFlipStage({
   const isDesktop = useIsDesktop();
   const edgeTargetChapter = flip ? flip.to : restingChapter;
   const { leftPx, rightPx } = useStackedEdgeWidths(edgeTargetChapter);
-
-  const desktopEdges = (
-    <>
-      <div
-        aria-hidden="true"
-        className="stacked-page-edge-left pointer-events-none hidden md:block absolute top-2 bottom-2 z-0 rounded-l-[2px]"
-        style={{ width: `${leftPx}px`, left: `-${leftPx}px` }}
-      />
-      <div
-        aria-hidden="true"
-        className="stacked-page-edge-right pointer-events-none hidden md:block absolute top-2 bottom-2 z-0 rounded-r-[2px]"
-        style={{ width: `${rightPx}px`, right: `-${rightPx}px` }}
-      />
-    </>
-  );
+  const spreadMeta = getSpreadMeta(edgeTargetChapter);
 
   // Subtle mobile thin stacked-page edge along the right border of the viewport
   const mobileEdge = (
@@ -86,54 +100,46 @@ export function BookPageFlipStage({
     />
   );
 
-  // At rest: zero 3D transform wrapper so vertical scrolling stays 100% native
-  if (!flip) {
-    return (
-      <div className="relative mx-auto w-full max-w-[1140px]">
-        {desktopEdges}
-        {mobileEdge}
-        <div className="relative z-10">{renderChapter(restingChapter)}</div>
-      </div>
-    );
-  }
-
-  // Reduced motion: gentle 200ms crossfade replacing 3D rotation
-  if (prefersReduced) {
-    return (
-      <div className="relative mx-auto w-full max-w-[1140px]">
-        {desktopEdges}
-        {mobileEdge}
-        <motion.div
-          key={`rm-${flip.id}`}
-          className="relative z-10"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.2, ease: 'easeOut' }}
-        >
-          {renderChapter(flip.to)}
-        </motion.div>
-      </div>
-    );
-  }
-
-  // ================= MOBILE (<768px): Single-Page Pocket-Journal Swing =================
+  // ================= MOBILE (<768px): 100% UNCHANGED =================
   if (!isDesktop) {
-    const isForward = flip.direction === 1;
+    if (!flip) {
+      return (
+        <div className="relative mx-auto w-full">
+          {mobileEdge}
+          <div className="relative z-10">{renderChapter(restingChapter)}</div>
+        </div>
+      );
+    }
 
+    if (prefersReduced) {
+      return (
+        <div className="relative mx-auto w-full">
+          {mobileEdge}
+          <motion.div
+            key={`rm-${flip.id}`}
+            className="relative z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            {renderChapter(flip.to)}
+          </motion.div>
+        </div>
+      );
+    }
+
+    const isForward = flip.direction === 1;
     return (
       <div className="book-stage-3d relative overflow-x-clip">
         {mobileEdge}
 
-        {/* Flat base page underneath */}
         <div aria-hidden={!isForward} className="relative">
           {renderChapter(isForward ? flip.to : flip.from)}
-          {/* Shadow cast onto the underlying page as the swinging leaf passes 45° */}
           <motion.div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-[3px]"
             style={{
-              background:
-                'linear-gradient(90deg, var(--flip-shadow) 0%, transparent 65%)',
+              background: 'linear-gradient(90deg, var(--flip-shadow) 0%, transparent 65%)',
               willChange: 'opacity',
             }}
             initial={{ opacity: isForward ? 0.65 : 0 }}
@@ -142,7 +148,6 @@ export function BookPageFlipStage({
           />
         </div>
 
-        {/* Swinging leaf anchored along the left spine edge */}
         <motion.div
           key={`m-flip-${flip.id}`}
           aria-hidden={isForward}
@@ -169,7 +174,6 @@ export function BookPageFlipStage({
         >
           <div className="relative h-full w-full overflow-hidden rounded-[3px] shadow-[14px_0_32px_rgba(0,0,0,0.42)]">
             {renderChapter(isForward ? flip.from : flip.to)}
-            {/* Theme-aware curved paper sheen & shadow */}
             <motion.div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
@@ -188,13 +192,23 @@ export function BookPageFlipStage({
     );
   }
 
-  // ================= DESKTOP (`md:` and above): Real Two-Page Center-Spine Flip =================
-  const isForward = flip.direction === 1;
+  // ================= DESKTOP (`md:` and above): Physical Open Hardcover Book =================
+  const isForward = flip ? flip.direction === 1 : true;
 
-  return (
-    <div className="book-stage-3d relative mx-auto w-full max-w-[1140px]">
-      {desktopEdges}
-
+  const bookInnerContent = !flip ? (
+    <div className="relative z-10">{renderChapter(restingChapter)}</div>
+  ) : prefersReduced ? (
+    <motion.div
+      key={`rm-${flip.id}`}
+      className="relative z-10"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+    >
+      {renderChapter(flip.to)}
+    </motion.div>
+  ) : (
+    <div className="book-stage-3d relative w-full">
       {/* Base Layer Left Half (0% -> 50%) */}
       <div
         aria-hidden="true"
@@ -213,10 +227,10 @@ export function BookPageFlipStage({
         {renderChapter(isForward ? flip.to : flip.from)}
       </div>
 
-      {/* Cast Shadow Sweep across the underlying page (peaks as the leaf lifts past 45°) */}
+      {/* Cast Shadow Sweep across underlying spread */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 rounded-[3px]"
+        className="pointer-events-none absolute inset-0 z-20"
         initial={{ opacity: 0 }}
         animate={{ opacity: [0, 0.25, 0.95, 0.72, 0] }}
         transition={{
@@ -232,7 +246,7 @@ export function BookPageFlipStage({
         }}
       />
 
-      {/* The Turning 3D Paper Leaf (front & back faces with backface-visibility: hidden) */}
+      {/* Turning 3D Paper Leaf with front & back faces */}
       <motion.div
         key={`d-flip-${flip.id}`}
         aria-hidden="true"
@@ -247,8 +261,8 @@ export function BookPageFlipStage({
         animate={{ rotateY: isForward ? -180 : 180 }}
         transition={{ duration: FLIP_DURATION_S, ease: BOOK_EASE }}
       >
-        {/* FRONT FACE (0deg -> 90deg) with curved crease highlight & spine shadow */}
-        <div className="book-face absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+        {/* Front Face */}
+        <div className="book-face absolute inset-0 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
           <div
             className="absolute inset-y-0 w-[200%]"
             style={{ left: isForward ? '-100%' : '0%' }}
@@ -270,8 +284,8 @@ export function BookPageFlipStage({
           />
         </div>
 
-        {/* BACK FACE (90deg -> 180deg, rotated 180deg so text stays upright) */}
-        <div className="book-face book-face-back absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
+        {/* Back Face */}
+        <div className="book-face book-face-back absolute inset-0 overflow-hidden shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
           <div
             className="absolute inset-y-0 w-[200%]"
             style={{ left: isForward ? '0%' : '-100%' }}
@@ -293,6 +307,90 @@ export function BookPageFlipStage({
           />
         </div>
       </motion.div>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto w-full max-w-[1190px]">
+      {/* Outer Dark-Leather Hardcover Board (~14px visible border around all 4 sides) */}
+      <div className="hardcover-board relative rounded-[6px] border border-[#B49355]/55 p-[14px]">
+        {/* Subtle inner embossed leather gold stitch line */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[5px] rounded-[4px] border border-dashed border-[#B49355]/30"
+        />
+
+        {/* 4 Embossed antique-gold hardcover corner brackets */}
+        <HardcoverCorner position="tl" />
+        <HardcoverCorner position="tr" />
+        <HardcoverCorner position="bl" />
+        <HardcoverCorner position="br" />
+
+        {/* Inner Page Block with Stacked Page Edges on Left & Right */}
+        <div className="relative flex items-stretch overflow-hidden rounded-[2px] border border-[#8e7040]/55 shadow-[inset_0_0_16px_rgba(0,0,0,0.45)]">
+          {/* Left Stacked Page Edges (5–6 thin layered parchment strips) */}
+          <div
+            aria-hidden="true"
+            className="stacked-page-edge-left shrink-0 border-r border-[#8d7144]/60"
+            style={{ width: `${leftPx}px` }}
+          />
+
+          {/* Active Two-Page Spread Well */}
+          <div className="hardcover-page-well relative min-w-0 flex-1 bg-[var(--parchment-base)]">
+            {/* Authentic Running Header across Left & Right Pages */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 grid grid-cols-2 px-7 pt-2.5 text-[9.5px] tracking-[0.2em] text-[var(--ink-muted)] opacity-75"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              <span className="truncate pr-6 text-left">
+                THE FOLIO OF SATYANK SHEKHAR
+              </span>
+              <span className="truncate pl-6 text-right">
+                {spreadMeta.rightHeader}
+              </span>
+            </div>
+
+            {/* Active Spread / 3D Flip Stage */}
+            {bookInnerContent}
+
+            {/* Center Spine Gutter Crease & Binding Stitches */}
+            <div
+              aria-hidden="true"
+              className="book-center-crease pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[56px] -translate-x-1/2"
+            >
+              {/* Crisp center seam line */}
+              <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#2b1d10]/35" />
+              {/* Subtle vertical binding stitch marks */}
+              <div className="absolute inset-y-14 left-1/2 flex -translate-x-1/2 flex-col justify-between">
+                {[0, 1, 2, 3, 4].map((stitch) => (
+                  <span
+                    key={stitch}
+                    className="h-3.5 w-[2px] rounded-full bg-[#3f2c1a]/38"
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Outer Bottom Folio Page Numbers (`i`/`ii`, `01`/`02`, ..., `11`/`12`) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-12 pb-2 text-[10.5px] tracking-[0.14em] text-[var(--ink-muted)] opacity-80"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              <span>{spreadMeta.leftPage}</span>
+              <span>{spreadMeta.rightPage}</span>
+            </div>
+          </div>
+
+          {/* Right Stacked Page Edges (5–6 thin layered parchment strips) */}
+          <div
+            aria-hidden="true"
+            className="stacked-page-edge-right shrink-0 border-l border-[#8d7144]/60"
+            style={{ width: `${rightPx}px` }}
+          />
+        </div>
+      </div>
     </div>
   );
 }

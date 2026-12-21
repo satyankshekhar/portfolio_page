@@ -151,9 +151,14 @@ export function ChapterOneFolio({
                 </div>
               </div>
 
-              {/* Short, friendly bio */}
-              <p className="text-[16.5px] leading-[1.72] text-[var(--ink-primary)] md:text-[18.5px]">
+              {/* Short, friendly bio with Drop Cap on desktop */}
+              <p className="md:codex-dropcap text-[16.5px] leading-[1.72] text-[var(--ink-primary)] md:text-[18px]">
                 I'm Satyank Shekhar, an M.Tech Computer Science student at SVNIT Surat. I like understanding how software works under the hood and turning ideas into clean, working systems. My work sits at the intersection of software engineering, AI agents, backend APIs, computer vision, and parallel computing.
+              </p>
+
+              {/* Subtle italic margin note on desktop */}
+              <p className="mt-4 hidden text-[14px] italic text-[var(--ink-muted)] md:block">
+                Margin note — started with competitive problem solving in college and stayed hooked on systems that actually run fast.
               </p>
 
               {/* Motto Box */}
@@ -176,17 +181,8 @@ export function ChapterOneFolio({
             </div>
           </section>
 
-          {/* Spine Gutter */}
-          <div className="hidden lg:block folio-spine-gutter relative" aria-hidden="true">
-            <div className="absolute inset-y-12 left-1/2 flex -translate-x-1/2 flex-col justify-between">
-              {[0, 1, 2, 3].map((stitch) => (
-                <span
-                  key={stitch}
-                  className="h-3 w-[1.5px] rounded-full bg-[var(--ink-muted)]/35"
-                />
-              ))}
-            </div>
-          </div>
+          {/* Spine Gutter (desktop hardcover shell renders unified spine crease) */}
+          <div className="hidden lg:block w-7" aria-hidden="true" />
           <div
             aria-hidden="true"
             className="mx-6 h-px bg-gradient-to-r from-transparent via-[var(--gold-hairline)] to-transparent lg:hidden"
@@ -279,6 +275,7 @@ export function ChapterOneFolio({
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
             className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            data-cursor="turn-prev"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -291,6 +288,7 @@ export function ChapterOneFolio({
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
             className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            data-cursor="turn-next"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

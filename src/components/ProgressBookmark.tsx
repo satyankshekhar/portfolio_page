@@ -52,6 +52,7 @@ export function ProgressBookmark({
                   key={id}
                   type="button"
                   onClick={() => onNavigate(id)}
+                  data-cursor="link"
                   whileHover={{ scale: 1.16 }}
                   whileTap={{ scale: 0.92 }}
                   aria-label={`Chapter ${chapter.roman}: ${chapter.navLabel}${isVisited ? ' (opened)' : ''}`}
@@ -98,6 +99,7 @@ export function ProgressBookmark({
                 key={chapter.id}
                 type="button"
                 onClick={() => onNavigate(chapter.id)}
+                data-cursor="link"
                 aria-label={`Jump to ${chapter.navLabel}`}
                 className={`h-2 w-2 rounded-full transition-all cursor-pointer ${
                   isActive

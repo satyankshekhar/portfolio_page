@@ -110,6 +110,7 @@ export function TopRibbonNav({
           <button
             type="button"
             onClick={() => handleJump('cover')}
+            data-cursor="link"
             className="flex shrink-0 items-center gap-2 rounded-sm py-1 text-left transition-opacity hover:opacity-90 cursor-pointer"
             title="Return to Cover"
           >
@@ -154,6 +155,7 @@ export function TopRibbonNav({
             <button
               type="button"
               onClick={onOpenResume}
+              data-cursor="inspect"
               className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-[var(--gold-accent)]/75 bg-[var(--wax-accent)]/90 px-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f5e7cf] shadow-sm transition-colors hover:bg-[var(--wax-highlight)] cursor-pointer"
               style={{ fontFamily: 'var(--font-mono)' }}
             >
@@ -251,6 +253,7 @@ function NavLinkButton({
     <button
       type="button"
       onClick={onClick}
+      data-cursor="link"
       aria-current={isActive ? 'page' : undefined}
       className={`relative whitespace-nowrap px-2.5 py-1.5 text-[11.5px] tracking-[0.08em] transition-colors duration-200 cursor-pointer ${
         isActive

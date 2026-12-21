@@ -5,6 +5,7 @@ export type SealPhase = 'intact' | 'cracking' | 'shattered';
 interface BreakingWaxSealProps {
   phase: SealPhase;
   onBreak: () => void;
+  animateStampIn?: boolean;
 }
 
 interface WaxShard {
@@ -32,7 +33,11 @@ const WAX_SHARDS: WaxShard[] = [
  * Surprise #1: Textured 3D deep crimson wax seal embossed with "SS".
  * Clicking triggers crack lines, micro-shake, and 8 scattering crimson wax fragments.
  */
-export function BreakingWaxSeal({ phase, onBreak }: BreakingWaxSealProps) {
+export function BreakingWaxSeal({
+  phase,
+  onBreak,
+  animateStampIn = false,
+}: BreakingWaxSealProps) {
   const prefersReduced = useReducedMotion();
   const isIntact = phase === 'intact';
   const isCracking = phase === 'cracking';
@@ -52,6 +57,17 @@ export function BreakingWaxSeal({ phase, onBreak }: BreakingWaxSealProps) {
           />
         )}
 
+        {/* Soft crimson stamp ripple when the book is freshly re-sealed */}
+        {animateStampIn && isIntact && !prefersReduced && (
+          <motion.span
+            aria-hidden="true"
+            initial={{ opacity: 0.65, scale: 0.85 }}
+            animate={{ opacity: 0, scale: 1.75 }}
+            transition={{ duration: 0.55, delay: 0.22, ease: 'easeOut' }}
+            className="pointer-events-none absolute inset-0 rounded-full border border-[#d68c7d] bg-[#8f3434]/25 blur-[1px]"
+          />
+        )}
+
         {/* Intact / Cracking Seal Button */}
         {!isShattered && (
           <motion.button
@@ -59,8 +75,17 @@ export function BreakingWaxSeal({ phase, onBreak }: BreakingWaxSealProps) {
             onClick={onBreak}
             disabled={!isIntact}
             aria-label="Break the crimson wax seal to open The Folio of Satyank Shekhar"
+            data-cursor="seal"
+            data-cursor-label="BREAK"
             whileHover={isIntact && !prefersReduced ? { scale: 1.07 } : undefined}
             whileTap={isIntact && !prefersReduced ? { scale: 0.94 } : undefined}
+            initial={
+              animateStampIn
+                ? prefersReduced
+                  ? { opacity: 0 }
+                  : { scale: 1.85, rotate: -10, opacity: 0, y: -10 }
+                : false
+            }
             animate={
               isCracking && !prefersReduced
                 ? {
@@ -68,9 +93,15 @@ export function BreakingWaxSeal({ phase, onBreak }: BreakingWaxSealProps) {
                     scale: [1, 1.04, 0.99, 1.03, 1.02],
                     rotate: [0, -2, 2, -1, 0],
                   }
-                : { x: 0, scale: 1, rotate: 0 }
+                : { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }
             }
-            transition={{ duration: 0.34, ease: 'easeInOut' }}
+            transition={
+              animateStampIn && isIntact
+                ? prefersReduced
+                  ? { duration: 0.2, ease: 'easeOut' }
+                  : { type: 'spring', stiffness: 280, damping: 20, mass: 0.9, delay: 0.08 }
+                : { duration: 0.34, ease: 'easeInOut' }
+            }
             className="group relative flex h-[86px] w-[86px] items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e6c77e] cursor-pointer disabled:cursor-default"
           >
             {/* Irregular poured-wax outer rim */}
@@ -178,8 +209,14 @@ export function BreakingWaxSeal({ phase, onBreak }: BreakingWaxSealProps) {
         type="button"
         onClick={onBreak}
         disabled={!isIntact}
+        data-cursor="seal"
+        data-cursor-label="BREAK"
+        initial={animateStampIn ? { opacity: 0 } : false}
         animate={{ opacity: isIntact ? 1 : 0 }}
-        transition={{ duration: 0.22 }}
+        transition={{
+          duration: prefersReduced ? 0.18 : 0.28,
+          delay: animateStampIn && !prefersReduced ? 0.32 : 0,
+        }}
         className="text-[11px] font-medium tracking-[0.22em] text-[#dcc082]/90 transition-colors hover:text-[#f2dca7] cursor-pointer disabled:pointer-events-none"
         style={{ fontFamily: 'var(--font-mono)' }}
       >

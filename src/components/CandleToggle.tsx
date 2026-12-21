@@ -13,6 +13,7 @@ export function CandleToggle({ theme, onToggle }: CandleToggleProps) {
     <motion.button
       type="button"
       onClick={onToggle}
+      data-cursor="candle"
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.96 }}
       aria-label={
