@@ -1,0 +1,649 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-heading: "Cinzel", Georgia, serif;
+  --font-body: "EB Garamond", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-desk-day: #171411;
+  --color-parchment-day: #D7C7A5;
+  --color-vignette-day: #A58B63;
+  --color-ink-day: #30251C;
+  --color-gold: #B49355;
+  --color-wax: #742E2E;
+  --color-forest: #465342;
+
+  --color-desk-night: #0C0A08;
+  --color-vellum-night: #211C17;
+  --color-ink-night: #E2C992;
+}
+
+/* ==========================================================================
+   Theme Tokens — Default: Candlelight Parchment
+   ========================================================================== */
+:root,
+[data-theme="candlelight"] {
+  --desk-bg: #171411;
+  --desk-radial-core: rgba(180, 147, 85, 0.14);
+  --desk-radial-mid: rgba(45, 34, 24, 0.45);
+  --desk-radial-edge: rgba(12, 9, 7, 0.92);
+
+  --parchment-base: #D7C7A5;
+  --parchment-light: #E2D5B8;
+  --parchment-mid: #CEBA92;
+  --parchment-vignette: #A58B63;
+  --parchment-edge-shadow: rgba(68, 49, 28, 0.34);
+  --page-stack-1: #C4AF86;
+  --page-stack-2: #AE956D;
+  --page-stack-3: #927A55;
+
+  --ink-primary: #30251C;
+  --ink-secondary: #4D3D2F;
+  --ink-muted: #6C5844;
+  --gold-accent: #B49355;
+  --gold-bright: #C9A968;
+  --gold-hairline: rgba(180, 147, 85, 0.62);
+  --gold-soft: rgba(180, 147, 85, 0.18);
+
+  --wax-accent: #742E2E;
+  --wax-highlight: #944040;
+  --wax-deep: #4E1D1D;
+  --forest-accent: #465342;
+  --forest-soft: rgba(70, 83, 66, 0.14);
+
+  --ribbon-bg: rgba(23, 19, 15, 0.9);
+  --ribbon-border: rgba(180, 147, 85, 0.4);
+  --ribbon-text: #E5D6B5;
+  --ribbon-text-muted: #B9A582;
+
+  --spine-dark: rgba(54, 38, 22, 0.42);
+  --spine-mid: rgba(110, 84, 52, 0.18);
+  --spine-sheen: rgba(255, 245, 220, 0.25);
+
+  --noise-opacity: 0.085;
+  --folio-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.65),
+    0 8px 22px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(180, 147, 85, 0.45);
+  --candle-halo-opacity: 0.22;
+}
+
+/* ==========================================================================
+   Theme Tokens — Midnight Library (Surprise #14)
+   ========================================================================== */
+[data-theme="midnight"] {
+  --desk-bg: #0C0A08;
+  --desk-radial-core: rgba(226, 179, 98, 0.16);
+  --desk-radial-mid: rgba(28, 22, 16, 0.42);
+  --desk-radial-edge: rgba(4, 3, 2, 0.98);
+
+  --parchment-base: #211C17;
+  --parchment-light: #2B241E;
+  --parchment-mid: #1C1713;
+  --parchment-vignette: #110E0B;
+  --parchment-edge-shadow: rgba(0, 0, 0, 0.72);
+  --page-stack-1: #1A1511;
+  --page-stack-2: #14100D;
+  --page-stack-3: #0E0B09;
+
+  --ink-primary: #E2C992;
+  --ink-secondary: #CBB27E;
+  --ink-muted: #9E8961;
+  --gold-accent: #C7A35A;
+  --gold-bright: #E6C77E;
+  --gold-hairline: rgba(199, 163, 90, 0.42);
+  --gold-soft: rgba(226, 201, 146, 0.12);
+
+  --wax-accent: #8A3636;
+  --wax-highlight: #AA4848;
+  --wax-deep: #4A1919;
+  --forest-accent: #95B88B;
+  --forest-soft: rgba(149, 184, 139, 0.16);
+
+  --ribbon-bg: rgba(12, 10, 8, 0.94);
+  --ribbon-border: rgba(199, 163, 90, 0.34);
+  --ribbon-text: #E2C992;
+  --ribbon-text-muted: #9E8961;
+
+  --spine-dark: rgba(0, 0, 0, 0.72);
+  --spine-mid: rgba(0, 0, 0, 0.35);
+  --spine-sheen: rgba(226, 201, 146, 0.08);
+
+  --noise-opacity: 0.095;
+  --folio-shadow:
+    0 34px 80px rgba(0, 0, 0, 0.88),
+    0 0 60px rgba(212, 155, 72, 0.08),
+    inset 0 0 0 1px rgba(199, 163, 90, 0.3);
+  --candle-halo-opacity: 0.48;
+}
+
+/* ==========================================================================
+   Base Document Styles
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+  background-color: var(--desk-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--desk-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.55s ease, color 0.45s ease;
+}
+
+/* Desk ambient vignette & warm candlelight falloff */
+.codex-desk {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--desk-bg);
+  background-image:
+    radial-gradient(ellipse 68% 58% at 50% 42%, var(--desk-radial-core) 0%, var(--desk-radial-mid) 52%, var(--desk-radial-edge) 100%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  transition: background-color 0.55s ease;
+}
+
+.codex-desk::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle at 86% 6%,
+    rgba(235, 178, 88, var(--candle-halo-opacity)) 0%,
+    rgba(196, 128, 48, calc(var(--candle-halo-opacity) * 0.35)) 22%,
+    transparent 55%
+  );
+  transition: opacity 0.6s ease;
+}
+
+/* Parchment surface with CSS SVG grain noise & aged vignette */
+.parchment-surface {
+  position: relative;
+  background-color: var(--parchment-base);
+  background-image:
+    radial-gradient(ellipse 92% 88% at 50% 48%, var(--parchment-light) 0%, var(--parchment-base) 58%, var(--parchment-mid) 84%, var(--parchment-vignette) 100%);
+  color: var(--ink-primary);
+  box-shadow: var(--folio-shadow);
+  transition: background-color 0.55s ease, color 0.45s ease, box-shadow 0.55s ease;
+}
+
+.parchment-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+.parchment-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 58px var(--parchment-edge-shadow);
+}
+
+/* Midnight extra warm candlelight focus glow on the folio */
+[data-theme="midnight"] .parchment-surface::after {
+  box-shadow:
+    inset 0 0 75px rgba(0, 0, 0, 0.78),
+    inset 0 0 18px rgba(214, 168, 86, 0.08);
+}
+
+/* Lift crimson accent text legibility on darkened vellum (#211C17) in Midnight mode */
+[data-theme="midnight"] [class*="text-[var(--wax-accent)]"]:not(:hover) {
+  color: #EBA892;
+}
+
+[data-theme="midnight"] [class*="text-[var(--ink-muted)]"]:not(:hover) {
+  color: #BBA578;
+}
+
+/* Layered folio page stack effect */
+.folio-book-frame {
+  position: relative;
+}
+
+.folio-book-frame::before,
+.folio-book-frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 3px;
+  transition: background-color 0.55s ease, border-color 0.55s ease;
+}
+
+.folio-book-frame::before {
+  inset: 6px -6px -7px 6px;
+  background: var(--page-stack-1);
+  border: 1px solid var(--gold-hairline);
+  opacity: 0.75;
+  z-index: -1;
+}
+
+.folio-book-frame::after {
+  inset: 12px -12px -13px 12px;
+  background: var(--page-stack-2);
+  border: 1px solid rgba(110, 84, 46, 0.35);
+  opacity: 0.58;
+  z-index: -2;
+}
+
+/* Spine gutter between verso (left) & recto (right) pages on desktop */
+.folio-spine-gutter {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--spine-mid) 28%,
+    var(--spine-dark) 49%,
+    var(--spine-sheen) 51%,
+    var(--spine-mid) 74%,
+    transparent 100%
+  );
+}
+
+/* Antique brass top ribbon bar */
+.brass-ribbon {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 160, 0.05) 0%,
+    transparent 24%,
+    rgba(0, 0, 0, 0.22) 100%
+  ),
+  var(--ribbon-bg);
+  border-bottom: 1px solid var(--ribbon-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Wax seal emblem styling */
+.wax-seal {
+  background: radial-gradient(
+    circle at 32% 28%,
+    var(--wax-highlight) 0%,
+    var(--wax-accent) 56%,
+    var(--wax-deep) 100%
+  );
+  box-shadow:
+    inset 0 2px 4px rgba(255, 210, 195, 0.28),
+    inset 0 -3px 6px rgba(20, 6, 6, 0.55),
+    0 5px 14px rgba(0, 0, 0, 0.42);
+}
+
+/* Crimson progress bookmark ribbon */
+.bookmark-ribbon {
+  background: linear-gradient(
+    90deg,
+    var(--wax-deep) 0%,
+    var(--wax-accent) 22%,
+    var(--wax-highlight) 50%,
+    var(--wax-accent) 78%,
+    var(--wax-deep) 100%
+  );
+  box-shadow:
+    -4px 8px 20px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 214, 198, 0.2);
+}
+
+/* Drop cap styling for authentic illuminated manuscript feel */
+.codex-dropcap::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 3.1rem;
+  line-height: 0.82;
+  padding-right: 0.5rem;
+  padding-top: 0.14rem;
+  font-weight: 600;
+  color: var(--wax-accent);
+}
+
+[data-theme="midnight"] .codex-dropcap::first-letter {
+  color: var(--gold-bright);
+  text-shadow: 0 0 14px rgba(226, 201, 146, 0.35);
+}
+
+/* Engraved brass hairline rule */
+.engraved-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--gold-hairline) 18%,
+    var(--gold-accent) 50%,
+    var(--gold-hairline) 82%,
+    transparent 100%
+  );
+}
+
+/* Subtle candle flame flicker animation */
+@keyframes candle-flicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1) rotate(-1deg);
+    opacity: 0.96;
+  }
+  22% {
+    transform: scaleY(1.09) scaleX(0.94) rotate(1.5deg);
+    opacity: 1;
+  }
+  48% {
+    transform: scaleY(0.93) scaleX(1.05) rotate(-0.8deg);
+    opacity: 0.86;
+  }
+  74% {
+    transform: scaleY(1.05) scaleX(0.96) rotate(1.2deg);
+    opacity: 0.98;
+  }
+}
+
+@keyframes halo-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.72;
+  }
+}
+
+.animate-candle-flame {
+  transform-origin: center bottom;
+  animation: candle-flicker 2.8s ease-in-out infinite;
+}
+
+.animate-candle-halo {
+  animation: halo-pulse 3.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Prompt 2: Forgotten Manuscript Cover, Dust Motes, Breaking Seal & Page Curl
+   ========================================================================== */
+
+/* Upper-left warm radial flickering candle glow for the study cover */
+@keyframes study-candle-glow {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  28% {
+    opacity: 0.94;
+    transform: scale(1.04);
+  }
+  54% {
+    opacity: 0.68;
+    transform: scale(0.97);
+  }
+  81% {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+}
+
+.study-candle-glow {
+  background: radial-gradient(
+    ellipse 58% 54% at 10% 8%,
+    rgba(242, 184, 92, 0.28) 0%,
+    rgba(196, 128, 46, 0.14) 26%,
+    rgba(92, 54, 22, 0.06) 52%,
+    transparent 76%
+  );
+  animation: study-candle-glow 4.6s ease-in-out infinite;
+}
+
+[data-theme="midnight"] .study-candle-glow {
+  background: radial-gradient(
+    ellipse 62% 58% at 10% 8%,
+    rgba(245, 190, 96, 0.36) 0%,
+    rgba(198, 130, 44, 0.18) 28%,
+    rgba(80, 46, 18, 0.08) 54%,
+    transparent 78%
+  );
+}
+
+/* Subtle floating golden dust motes */
+@keyframes mote-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--mote-opacity, 0.55);
+  }
+  82% {
+    opacity: var(--mote-opacity, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--mote-dx, 26px), var(--mote-dy, -90px), 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.dust-mote {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, #ffe4a3 0%, rgba(212, 168, 86, 0.65) 45%, transparent 75%);
+  box-shadow: 0 0 8px rgba(235, 190, 102, 0.45);
+  animation: mote-drift var(--mote-duration, 14s) ease-in-out infinite;
+  animation-delay: var(--mote-delay, 0s);
+}
+
+/* Ornate worn dark-leather ancient tome cover */
+.leather-tome-cover {
+  background:
+    radial-gradient(ellipse 90% 70% at 22% 18%, rgba(168, 122, 66, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse 80% 75% at 76% 82%, rgba(0, 0, 0, 0.48) 0%, transparent 62%),
+    linear-gradient(155deg, #2d2119 0%, #201610 42%, #17100b 100%);
+  box-shadow:
+    inset 0 0 42px rgba(0, 0, 0, 0.72),
+    inset 1px 0 0 rgba(180, 147, 85, 0.24),
+    inset 0 1px 0 rgba(210, 174, 104, 0.18),
+    0 30px 75px rgba(0, 0, 0, 0.78),
+    0 10px 26px rgba(0, 0, 0, 0.62);
+}
+
+.leather-tome-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Leather spine band gradient */
+.tome-spine {
+  background: linear-gradient(
+    90deg,
+    #120c08 0%,
+    #261b13 24%,
+    #36271c 48%,
+    #1c130d 76%,
+    #0f0a07 100%
+  );
+  box-shadow:
+    inset -6px 0 14px rgba(0, 0, 0, 0.62),
+    inset 2px 0 4px rgba(202, 166, 98, 0.14);
+}
+
+/* Faded golden page-edge thickness along right fore-edge and bottom edge */
+.tome-edge-right {
+  background: repeating-linear-gradient(
+    90deg,
+    #8c7040 0px,
+    #c6a76a 1.5px,
+    #70572f 3px,
+    #b69658 4.5px
+  );
+  box-shadow:
+    inset 2px 0 6px rgba(0, 0, 0, 0.48),
+    2px 0 10px rgba(0, 0, 0, 0.55);
+}
+
+.tome-edge-bottom {
+  background: repeating-linear-gradient(
+    180deg,
+    #7c6236 0px,
+    #c1a163 1.5px,
+    #664e2a 3px,
+    #ab8b50 4.5px
+  );
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.52),
+    0 5px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* Textured 3D embossed crimson wax seal for breaking interaction */
+.seal-3d {
+  background:
+    radial-gradient(circle at 30% 26%, #a94747 0%, #833232 28%, #742E2E 58%, #471818 88%, #2e0f0f 100%);
+  box-shadow:
+    inset 0 4px 8px rgba(255, 206, 188, 0.28),
+    inset 0 -6px 12px rgba(20, 4, 4, 0.72),
+    inset 0 0 0 2px rgba(176, 86, 76, 0.35),
+    0 12px 24px rgba(0, 0, 0, 0.65),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Gold engraved cover typography subtle debossed sheen */
+.gold-emboss {
+  color: #dcc082;
+  text-shadow:
+    0 1px 0 rgba(255, 232, 174, 0.28),
+    0 -1px 1px rgba(0, 0, 0, 0.85),
+    0 3px 10px rgba(0, 0, 0, 0.62);
+}
+
+/* 3D Page-turn perspective container */
+.manuscript-perspective {
+  perspective: 2000px;
+  perspective-origin: 50% 45%;
+}
+
+/* Lifted parchment page-corner curl buttons */
+.corner-curl-next {
+  background: linear-gradient(
+    315deg,
+    var(--page-stack-2) 0%,
+    var(--page-stack-1) 46%,
+    var(--parchment-light) 50%,
+    var(--parchment-mid) 54%,
+    transparent 55%
+  );
+  filter: drop-shadow(-3px -3px 6px rgba(0, 0, 0, 0.28));
+}
+
+.corner-curl-prev {
+  background: linear-gradient(
+    45deg,
+    var(--page-stack-2) 0%,
+    var(--page-stack-1) 46%,
+    var(--parchment-light) 50%,
+    var(--parchment-mid) 54%,
+    transparent 55%
+  );
+  filter: drop-shadow(3px -3px 6px rgba(0, 0, 0, 0.28));
+}
+
+/* Illuminated drop-cap box for Welcome Folio "S" */
+.illuminated-initial {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(180, 147, 85, 0.24) 0%, rgba(116, 46, 46, 0.14) 68%, transparent 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--gold-accent),
+    inset 0 0 0 4px rgba(180, 147, 85, 0.18),
+    0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* Custom discreet scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--desk-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(180, 147, 85, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 147, 85, 0.58);
+}
+
+/* Keyboard focus visibility */
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-candle-flame,
+  .animate-candle-halo,
+  .study-candle-glow,
+  .dust-mote {
+    animation: none !important;
+  }
+  .dust-mote {
+    opacity: 0.22;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean printable styling for Quick Resume Modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible;
+  }
+  #printable-resume {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: auto;
+    background: #ffffff !important;
+    color: #1c1917 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 1.5rem !important;
+    overflow: visible !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
