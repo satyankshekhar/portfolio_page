@@ -31,7 +31,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 md:p-6">
           <motion.button
             type="button"
             aria-label="Close resume modal"
@@ -53,8 +53,38 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[3px] border-2 border-[#B49355] bg-[#FAF6EE] p-6 text-[#1E1A16] shadow-[0_28px_72px_rgba(0,0,0,0.72)] sm:p-9"
+            className="relative z-10 h-[100dvh] w-full overflow-y-auto bg-[#FAF6EE] text-[#1E1A16] shadow-[0_28px_72px_rgba(0,0,0,0.72)] md:h-auto md:max-h-[90vh] md:max-w-4xl md:rounded-[3px] md:border-2 md:border-[#B49355] md:p-9"
           >
+            {/* Mobile Sticky Top Bar */}
+            <div className="no-print sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[#B49355]/70 bg-[#FAF6EE]/96 px-4 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-sm md:hidden">
+              <span
+                className="min-w-0 truncate text-[12px] font-bold tracking-[0.04em] text-[#1E1A16]"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Satyank Shekhar — Resume
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-[#742E2E] bg-[#742E2E] px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#FAF6EE] cursor-pointer"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  <Printer className="h-3.5 w-3.5 shrink-0" />
+                  <span>Save / Print</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close resume preview"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#B49355] text-[#30251C] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 pb-[max(2rem,env(safe-area-inset-bottom))] md:p-0">
             {/* Header */}
             <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#30251C]/20 pb-4">
               <div>
@@ -93,7 +123,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                 </p>
               </div>
 
-              <div className="no-print flex items-center gap-2">
+              <div className="no-print hidden md:flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handlePrint}
@@ -251,6 +281,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   </div>
                 </dl>
               </ResumeSection>
+            </div>
             </div>
           </motion.div>
         </div>

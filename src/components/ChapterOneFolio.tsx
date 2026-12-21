@@ -152,7 +152,7 @@ export function ChapterOneFolio({
               </div>
 
               {/* Short, friendly bio */}
-              <p className="text-[18px] leading-[1.72] text-[var(--ink-primary)] sm:text-[18.5px]">
+              <p className="text-[16.5px] leading-[1.72] text-[var(--ink-primary)] md:text-[18.5px]">
                 I'm Satyank Shekhar, an M.Tech Computer Science student at SVNIT Surat. I like understanding how software works under the hood and turning ideas into clean, working systems. My work sits at the intersection of software engineering, AI agents, backend APIs, computer vision, and parallel computing.
               </p>
 
@@ -235,7 +235,7 @@ export function ChapterOneFolio({
                     <div className="rounded-sm border border-[var(--gold-hairline)]/65 bg-[var(--parchment-light)]/25 px-3.5 py-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
-                          className="text-[11px] font-semibold text-[var(--wax-accent)]"
+                          className="rounded-full border border-[var(--wax-accent)]/40 bg-[var(--wax-accent)]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--wax-accent)] md:rounded-none md:border-0 md:bg-transparent md:p-0"
                           style={{ fontFamily: 'var(--font-mono)' }}
                         >
                           {item.years}

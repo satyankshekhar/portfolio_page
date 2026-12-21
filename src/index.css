@@ -603,6 +603,59 @@ body {
   outline-offset: 2px;
 }
 
+/* Mobile-only frosted antique parchment top/bottom journal bars */
+.mobile-parchment-bar {
+  background-color: rgba(215, 199, 165, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(180, 147, 85, 0.65);
+  color: #30251C;
+}
+
+[data-theme="midnight"] .mobile-parchment-bar {
+  background-color: rgba(33, 28, 23, 0.94);
+  border-color: rgba(199, 163, 90, 0.42);
+  color: #E2C992;
+}
+
+/* Clean hidden scrollbar for mobile snap carousels & pill tabs */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Large thumb-friendly Caesar cipher range slider on mobile */
+.cipher-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(180, 147, 85, 0.35), rgba(180, 147, 85, 0.85));
+}
+.cipher-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  width: 28px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, #f1d48f, #B49355 68%, #7a5e2f);
+  border: 2px solid #f7e9cb;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.cipher-slider::-moz-range-thumb {
+  height: 28px;
+  width: 28px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, #f1d48f, #B49355 68%, #7a5e2f);
+  border: 2px solid #f7e9cb;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
 /* Respect reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -13,6 +13,11 @@ interface ProjectModalProps {
   onNext: () => void;
 }
 
+/**
+ * Project details modal:
+ * - Mobile (`<768px`): slide-up 85dvh Bottom Sheet with drag handle & prominent Blueprint View switch above illustration
+ * - Desktop (`md:`+): centered manuscript modal
+ */
 export function ProjectModal({
   project,
   onClose,
@@ -47,7 +52,7 @@ export function ProjectModal({
   return createPortal(
     <AnimatePresence>
       {project && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
           <motion.button
             type="button"
             aria-label="Close project details"
@@ -63,14 +68,28 @@ export function ProjectModal({
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
+            initial={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 80, scale: 0.99 }
+            }
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: 'easeOut' }}
-            className="parchment-surface relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[3px] border border-[var(--gold-accent)]/85 p-5 sm:p-8"
+            exit={
+              prefersReduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 90, scale: 0.99 }
+            }
+            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+            className="parchment-surface relative z-10 h-[85dvh] w-full overflow-y-auto rounded-t-[18px] border-t-2 border-[var(--gold-accent)] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:h-auto md:max-h-[90vh] md:max-w-3xl md:rounded-[3px] md:border md:border-[var(--gold-accent)]/85 md:p-8"
           >
+            {/* Mobile drag handle */}
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-3 h-1 w-11 rounded-full bg-[var(--gold-accent)]/60 md:hidden"
+            />
+
             {/* Header */}
-            <div className="relative z-10 flex items-start justify-between gap-3 border-b border-[var(--gold-hairline)]/70 pb-4">
+            <div className="relative z-10 flex items-start justify-between gap-3 border-b border-[var(--gold-hairline)]/70 pb-3.5">
               <div>
                 <p
                   className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--wax-accent)]"
@@ -80,7 +99,7 @@ export function ProjectModal({
                 </p>
                 <h2
                   id="project-modal-title"
-                  className="mt-1 text-xl font-semibold tracking-[0.04em] text-[var(--ink-primary)] sm:text-2xl"
+                  className="mt-1 text-xl font-semibold leading-snug tracking-[0.04em] text-[var(--ink-primary)] md:text-2xl"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {project.title}
@@ -91,14 +110,45 @@ export function ProjectModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close drawer"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--gold-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--wax-accent)] hover:text-[var(--wax-accent)] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--gold-hairline)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--wax-accent)] hover:text-[var(--wax-accent)] md:h-9 md:w-9 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
+            {/* Mobile prominent Blueprint View pill switch ABOVE illustration */}
+            <div className="relative z-10 mt-4 flex items-center justify-center md:hidden">
+              <div className="grid w-full grid-cols-2 rounded-full border border-[var(--gold-accent)]/80 bg-[var(--gold-soft)]/60 p-1">
+                <button
+                  type="button"
+                  onClick={() => setShowBlueprint(false)}
+                  className={`min-h-[40px] rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                    !showBlueprint
+                      ? 'bg-[var(--wax-accent)] text-[#f6e8cf]'
+                      : 'text-[var(--ink-primary)]'
+                  }`}
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  Emblem View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowBlueprint(true)}
+                  className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                    showBlueprint
+                      ? 'bg-[#1B242B] text-[#E2C992]'
+                      : 'text-[var(--ink-primary)]'
+                  }`}
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>Blueprint View</span>
+                </button>
+              </div>
+            </div>
+
             {/* Illustration / Blueprint Switch Area */}
-            <div className="relative z-10 mt-5 space-y-3">
+            <div className="relative z-10 mt-3.5 space-y-3 md:mt-5">
               <div className="min-h-[155px] overflow-hidden rounded-sm">
                 <AnimatePresence mode="wait">
                   {showBlueprint ? (
@@ -128,11 +178,12 @@ export function ProjectModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Desktop Blueprint View toggle */}
                 <button
                   type="button"
                   onClick={() => setShowBlueprint((prev) => !prev)}
                   aria-pressed={showBlueprint}
-                  className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                  className={`hidden md:inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                     showBlueprint
                       ? 'border-[#67E8F9]/80 bg-[#1B242B] text-[#E2C992]'
                       : 'border-[var(--gold-accent)] bg-[var(--gold-soft)] text-[var(--ink-primary)] hover:border-[var(--wax-accent)]'
@@ -147,18 +198,18 @@ export function ProjectModal({
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[#f6e8cf] transition-colors hover:bg-[var(--wax-highlight)] md:min-h-0 md:w-auto md:py-1.5"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
-                  <span>GitHub</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <span>View on GitHub</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             </div>
 
             {/* Full Description, Highlights & Tech Tags */}
             <div className="relative z-10 mt-5 space-y-4">
-              <p className="text-[17px] leading-[1.68] text-[var(--ink-primary)]">
+              <p className="text-[16.5px] leading-[1.68] text-[var(--ink-primary)] md:text-[17px]">
                 {project.fullDescription}
               </p>
 
@@ -206,7 +257,7 @@ export function ProjectModal({
               <button
                 type="button"
                 onClick={onPrev}
-                className="inline-flex items-center gap-1 rounded-sm border border-[var(--gold-hairline)] px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--gold-accent)] hover:bg-[var(--gold-soft)] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-[var(--gold-hairline)] px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--gold-accent)] hover:bg-[var(--gold-soft)] md:min-h-0 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -221,7 +272,7 @@ export function ProjectModal({
               <button
                 type="button"
                 onClick={onNext}
-                className="inline-flex items-center gap-1 rounded-sm border border-[var(--gold-accent)] bg-[var(--gold-soft)] px-3 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-[var(--gold-accent)] bg-[var(--gold-soft)] px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] md:min-h-0 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 <span>Next</span>

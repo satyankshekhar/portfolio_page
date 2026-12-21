@@ -4,6 +4,7 @@ import { CHAPTER_ORDER } from './data/chapters';
 import { useCodexStorage } from './hooks/useCodexStorage';
 import type { ChapterId, PlayableChapterId } from './types/codex';
 import { ManuscriptViewer } from './components/ManuscriptViewer';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProgressBookmark } from './components/ProgressBookmark';
 import { ResumeModal } from './components/ResumeModal';
 import { ReturnVisitorToast } from './components/ReturnVisitorToast';
@@ -97,9 +98,10 @@ export default function App() {
         {/* Soft floating dust motes & warm candlelight */}
         <StudyAtmosphere />
 
-        {/* Brass Quick Bar */}
+        {/* Brass Quick Bar (Desktop/Tablet unchanged; minimal antique parchment header on mobile) */}
         <TopRibbonNav
           activeChapter={activeChapter}
+          isCoverSealed={isCoverSealed}
           visitedChapters={visitedChapters}
           theme={theme}
           onNavigate={navigateTo}
@@ -108,23 +110,35 @@ export default function App() {
         />
 
         {/* Return-Visitor Note */}
-        <ReturnVisitorToast
-          returnTarget={returnTarget}
-          onResume={handleResumeChapter}
-          onDismiss={() => dismissReturnToast(true)}
-        />
+        <div className={activeChapter === 'cover' && isCoverSealed ? 'hidden md:block' : ''}>
+          <ReturnVisitorToast
+            returnTarget={returnTarget}
+            onResume={handleResumeChapter}
+            onDismiss={() => dismissReturnToast(true)}
+          />
+        </div>
 
         {/* Book Page Viewer */}
         <ManuscriptViewer
           activeChapter={activeChapter}
           isCoverSealed={isCoverSealed}
           direction={direction}
+          theme={theme}
           visitedChapters={visitedChapters}
           onNavigate={navigateTo}
+          onToggleTheme={toggleTheme}
           onSealOpened={handleSealOpened}
           onResealCover={handleResealCover}
           onSkipToQuickView={() => navigateTo('about')}
           onOpenResume={() => setIsResumeOpen(true)}
+        />
+
+        {/* Mobile Bottom Thumb-Zone Navigation & Slide-Up Index Drawer (<768px only) */}
+        <MobileBottomNav
+          activeChapter={activeChapter}
+          isCoverSealed={isCoverSealed}
+          visitedChapters={visitedChapters}
+          onNavigate={navigateTo}
         />
 
         {/* Right-edge crimson progress bookmark */}

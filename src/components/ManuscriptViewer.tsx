@@ -1,7 +1,8 @@
+import { useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CHAPTERS, CHAPTER_ORDER, getChapterById } from '../data/chapters';
-import type { ChapterId, PlayableChapterId } from '../types/codex';
+import type { ChapterId, PlayableChapterId, ThemeMode } from '../types/codex';
 import { ChapterFiveFolio } from './ChapterFiveFolio';
 import { ChapterFourFolio } from './ChapterFourFolio';
 import { ChapterOneFolio } from './ChapterOneFolio';
@@ -15,8 +16,10 @@ interface ManuscriptViewerProps {
   activeChapter: ChapterId;
   isCoverSealed: boolean;
   direction: number;
+  theme: ThemeMode;
   visitedChapters: PlayableChapterId[];
   onNavigate: (chapterId: ChapterId) => void;
+  onToggleTheme: () => void;
   onSealOpened: () => void;
   onResealCover: () => void;
   onSkipToQuickView: () => void;
@@ -60,14 +63,17 @@ export function ManuscriptViewer({
   activeChapter,
   isCoverSealed,
   direction,
+  theme,
   visitedChapters,
   onNavigate,
+  onToggleTheme,
   onSealOpened,
   onResealCover,
   onSkipToQuickView,
   onOpenResume,
 }: ManuscriptViewerProps) {
   const prefersReduced = useReducedMotion();
+  const touchStartRef = useRef<{ x: number; y: number; ignored: boolean } | null>(null);
   const showSealedTome = activeChapter === 'cover' && isCoverSealed;
 
   const currentOrderIndex = CHAPTER_ORDER.indexOf(activeChapter);
@@ -76,6 +82,35 @@ export function ManuscriptViewer({
     currentOrderIndex < CHAPTER_ORDER.length - 1
       ? CHAPTER_ORDER[currentOrderIndex + 1]
       : null;
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    if (showSealedTome || window.innerWidth >= 768) return;
+    const target = event.target as HTMLElement | null;
+    const ignored = Boolean(
+      target?.closest('input, textarea, select, pre, code, [role="dialog"], [data-no-chapter-swipe]')
+    );
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, ignored };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || start.ignored || showSealedTome || window.innerWidth >= 768) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    if (dx < 0 && nextId) {
+      onNavigate(nextId);
+    } else if (dx > 0 && prevId) {
+      onNavigate(prevId);
+    }
+  };
 
   const prevLabel = prevId
     ? prevId === 'cover'
@@ -91,7 +126,15 @@ export function ManuscriptViewer({
   const viewKey = showSealedTome ? 'sealed-tome' : activeChapter;
 
   return (
-    <main className="relative z-10 mx-auto w-full max-w-[1300px] flex-1 px-4 pt-6 pb-20 sm:px-6 md:px-10 lg:pr-20 lg:pl-10 lg:pb-14">
+    <main
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className={`relative z-10 mx-auto w-full max-w-[1300px] flex-1 overflow-x-clip ${
+        showSealedTome
+          ? 'p-0 md:px-10 md:pt-6 md:pb-20 lg:pr-20 lg:pl-10 lg:pb-14'
+          : 'px-3 pt-4 pb-24 sm:px-6 md:px-10 md:pt-6 md:pb-20 lg:pr-20 lg:pl-10 lg:pb-14'
+      }`}
+    >
       <div className="manuscript-perspective relative">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -120,8 +163,11 @@ export function ManuscriptViewer({
 
             {showSealedTome ? (
               <TomeCoverScreen
+                theme={theme}
+                onToggleTheme={onToggleTheme}
                 onSealOpened={onSealOpened}
                 onSkipToQuickView={onSkipToQuickView}
+                onOpenResume={onOpenResume}
               />
             ) : activeChapter === 'cover' || !activeMeta ? (
               <WelcomeFolio
@@ -170,11 +216,11 @@ export function ManuscriptViewer({
         </AnimatePresence>
       </div>
 
-      {/* Bottom Previous / Next Page Bar */}
+      {/* Bottom Previous / Next Page Bar (Desktop/Tablet `md:`+ unchanged; mobile uses fixed bottom thumb bar) */}
       {!showSealedTome && (
         <nav
           aria-label="Turn pages"
-          className="no-print mx-auto mt-6 flex max-w-[1140px] items-center justify-between gap-3"
+          className="no-print mx-auto mt-6 hidden max-w-[1140px] items-center justify-between gap-3 md:flex"
         >
           {prevId && prevLabel ? (
             <button

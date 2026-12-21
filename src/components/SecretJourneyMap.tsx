@@ -146,7 +146,7 @@ export function SecretJourneyMap() {
                     transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 )}
-                <circle cx="0" cy="0" r="18" fill="transparent" />
+                <circle cx="0" cy="0" r="28" fill="transparent" />
                 <path
                   d="M0 -8 L6.5 0 L0 8 L-6.5 0 Z"
                   fill={isSelected ? 'var(--wax-accent)' : 'var(--parchment-light)'}
@@ -184,6 +184,29 @@ export function SecretJourneyMap() {
             );
           })}
         </svg>
+      </div>
+
+      {/* Mobile easy-tap pin buttons (≥44px tap targets) */}
+      <div className="mt-2.5 grid grid-cols-3 gap-1.5 md:hidden">
+        {MAP_PINS.map((pin) => {
+          const isSelected = pin.id === selectedId;
+          return (
+            <button
+              key={`pill-${pin.id}`}
+              type="button"
+              onClick={() => setSelectedId(pin.id)}
+              aria-pressed={isSelected}
+              className={`min-h-[44px] rounded-sm border px-2 py-1.5 text-[10.5px] font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
+                isSelected
+                  ? 'border-[var(--wax-accent)] bg-[var(--wax-accent)] text-[#f6e8cf]'
+                  : 'border-[var(--gold-hairline)] bg-[var(--parchment-light)]/45 text-[var(--ink-primary)]'
+              }`}
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {pin.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* 1-line note for selected pin */}

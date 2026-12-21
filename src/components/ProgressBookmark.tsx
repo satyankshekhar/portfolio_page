@@ -87,8 +87,8 @@ export function ProgressBookmark({
         </div>
       </div>
 
-      {/* Mobile: Compact bottom-right crimson progress pill */}
-      <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-[#d8b46d]/45 bg-[#5d2424]/95 px-3 py-2 text-[#f1deb8] shadow-[0_8px_22px_rgba(0,0,0,0.55)] backdrop-blur-sm lg:hidden">
+      {/* Tablet only (768px–1023px): Compact bottom-right crimson progress pill; replaced on mobile by top 2px gold thread + bottom bar */}
+      <div className="hidden md:flex lg:hidden fixed bottom-4 right-4 z-30 items-center gap-2 rounded-full border border-[#d8b46d]/45 bg-[#5d2424]/95 px-3 py-2 text-[#f1deb8] shadow-[0_8px_22px_rgba(0,0,0,0.55)] backdrop-blur-sm">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           {CHAPTERS.map((chapter) => {
             const isVisited = visitedChapters.includes(chapter.id as PlayableChapterId);

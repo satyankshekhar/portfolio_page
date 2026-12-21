@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '../data/projects';
@@ -13,7 +13,7 @@ interface ChapterThreeFolioProps {
   onNavigate: (chapterId: ChapterId) => void;
 }
 
-/** Chapter III — Projects ("Things I've Built"). */
+/** Chapter III — Projects ("Things I've Built"). Mobile: snap carousel; Desktop unchanged. */
 export function ChapterThreeFolio({
   prevTarget,
   nextTarget,
@@ -21,6 +21,8 @@ export function ChapterThreeFolio({
 }: ChapterThreeFolioProps) {
   const prefersReduced = useReducedMotion();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [carouselIdx, setCarouselIdx] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   const selectedIndex = selectedId
     ? PROJECTS.findIndex((p) => p.id === selectedId)
@@ -38,9 +40,29 @@ export function ChapterThreeFolio({
     setSelectedId(PROJECTS[(selectedIndex + 1) % PROJECTS.length].id);
   };
 
+  const handleTrackScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const cardWidth = el.clientWidth * 0.86;
+    if (cardWidth <= 0) return;
+    const next = Math.max(
+      0,
+      Math.min(PROJECTS.length - 1, Math.round(el.scrollLeft / cardWidth))
+    );
+    setCarouselIdx(next);
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const child = el.children[idx] as HTMLElement | undefined;
+    child?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    setCarouselIdx(idx);
+  };
+
   return (
     <div className="folio-book-frame mx-auto w-full max-w-[1140px]">
-      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-6 sm:p-9 lg:p-11">
+      <article className="parchment-surface relative overflow-hidden rounded-[3px] border border-[var(--gold-accent)]/70 p-5 md:p-9 lg:p-11">
         <CornerFlourish position="tl" className="hidden sm:block absolute top-3.5 left-3.5 z-10 h-6 w-6" />
         <CornerFlourish position="tr" className="hidden sm:block absolute top-3.5 right-3.5 z-10 h-6 w-6" />
         <CornerFlourish position="bl" className="hidden sm:block absolute bottom-3.5 left-3.5 z-10 h-6 w-6" />
@@ -62,13 +84,92 @@ export function ChapterThreeFolio({
                 Things I've Built
               </h1>
             </div>
-            <p className="text-[15px] italic text-[var(--ink-muted)]">
-              Click any pedestal to inspect details & Blueprint View.
+            <p className="text-[14px] italic text-[var(--ink-muted)] md:text-[15px]">
+              <span className="md:hidden">Swipe to browse artifacts</span>
+              <span className="hidden md:inline">Click any pedestal to inspect details & Blueprint View.</span>
             </p>
           </header>
 
-          {/* 5 Projects on Illustrated Parchment Pedestals */}
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {/* ================= MOBILE (<768px): Horizontal Snap Carousel ================= */}
+          <div className="mt-5 md:hidden" data-no-chapter-swipe>
+            <div
+              ref={trackRef}
+              onScroll={handleTrackScroll}
+              className="no-scrollbar -mx-2 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-2 pb-2"
+            >
+              {PROJECTS.map((project) => (
+                <article
+                  key={`carousel-${project.id}`}
+                  className="flex w-[86%] shrink-0 snap-center flex-col overflow-hidden rounded-[4px] border border-[var(--gold-accent)]/80 bg-[var(--parchment-light)]/30 shadow-sm"
+                >
+                  <div className="relative flex h-32 items-center justify-center border-b border-[var(--gold-hairline)]/60 bg-[var(--parchment-base)]/45 p-3">
+                    <ProjectEmblem id={project.id} className="h-full w-full max-w-[200px]" />
+                    <span
+                      className="absolute top-2 left-2.5 text-[10px] font-semibold text-[var(--gold-accent)]"
+                      style={{ fontFamily: 'var(--font-mono)' }}
+                    >
+                      {project.roman} / V
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <h2
+                        className="text-[18px] font-semibold leading-snug text-[var(--ink-primary)]"
+                        style={{ fontFamily: 'var(--font-display)' }}
+                      >
+                        {project.title}
+                      </h2>
+                      <p className="mt-1.5 line-clamp-2 text-[15.5px] leading-snug text-[var(--ink-secondary)]">
+                        {project.summary}
+                      </p>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {project.tech.slice(0, 3).map((t) => (
+                          <span
+                            key={`mt-${t}`}
+                            className="rounded-[2px] border border-[var(--gold-hairline)]/75 bg-[var(--parchment-base)]/40 px-2 py-0.5 text-[10px] text-[var(--ink-primary)]"
+                            style={{ fontFamily: 'var(--font-mono)' }}
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(project.id)}
+                      className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-sm border border-[var(--wax-accent)] bg-[var(--wax-accent)] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f6e8cf] cursor-pointer"
+                      style={{ fontFamily: 'var(--font-mono)' }}
+                    >
+                      Inspect →
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {/* Subtle Dot Indicators */}
+            <div className="mt-3 flex items-center justify-center gap-2">
+              {PROJECTS.map((project, idx) => (
+                <button
+                  key={`dot-${project.id}`}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`Show project ${idx + 1}: ${project.title}`}
+                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                    idx === carouselIdx
+                      ? 'w-7 bg-[var(--wax-accent)]'
+                      : 'w-2.5 bg-[var(--gold-accent)]/45'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* ================= DESKTOP (`md:` and above): 100% UNCHANGED ================= */}
+          <div className="hidden md:grid mt-6 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {PROJECTS.map((project, idx) => (
               <motion.button
                 key={project.id}
@@ -80,7 +181,6 @@ export function ChapterThreeFolio({
                   idx === 0 ? 'lg:col-span-2' : ''
                 }`}
               >
-                {/* Illustrated Pedestal Alcove */}
                 <div className="relative flex h-28 items-center justify-center border-b border-[var(--gold-hairline)]/60 bg-[var(--parchment-base)]/45 p-3">
                   <ProjectEmblem
                     id={project.id}
@@ -94,7 +194,6 @@ export function ChapterThreeFolio({
                   </span>
                 </div>
 
-                {/* Summary Body */}
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
                     <h2
@@ -108,7 +207,6 @@ export function ChapterThreeFolio({
                     </p>
                   </div>
 
-                  {/* Pedestal Base Plinth */}
                   <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--gold-hairline)]/60 pt-2.5">
                     <div className="flex flex-wrap gap-1">
                       {project.tech.slice(0, 3).map((t) => (
@@ -142,7 +240,7 @@ export function ChapterThreeFolio({
             ))}
           </div>
 
-          <div className="mt-6 flex items-center justify-between px-4 text-[11px] text-[var(--ink-muted)] sm:px-0">
+          <div className="mt-6 hidden md:flex items-center justify-between px-4 text-[11px] text-[var(--ink-muted)] sm:px-0">
             <span style={{ fontFamily: 'var(--font-mono)' }}>p. 5</span>
             <span style={{ fontFamily: 'var(--font-mono)' }}>p. 6</span>
           </div>
@@ -155,7 +253,7 @@ export function ChapterThreeFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -167,7 +265,7 @@ export function ChapterThreeFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
-            className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>

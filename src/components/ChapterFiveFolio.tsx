@@ -13,6 +13,7 @@ interface ChapterFiveFolioProps {
 interface MarginNote {
   id: string;
   label: string;
+  shortTab: string;
   title: string;
   tag: string;
   body: string;
@@ -25,6 +26,7 @@ const MARGIN_NOTES: MarginNote[] = [
   {
     id: 'agents',
     label: '01 · Agent Workflows',
+    shortTab: 'Agent Workflows',
     title: 'Building Reliable Agent Workflows',
     tag: 'FastAPI · Agentic AI',
     body: 'Single-prompt scripts often mix planning, search, and writing together—which makes errors hard to trace. Splitting an agent into clear steps (planner, search provider, writer, and reflection check) keeps each piece easy to test and swap out, while one shared FastAPI layer serves both web and CLI users.',
@@ -39,6 +41,7 @@ const MARGIN_NOTES: MarginNote[] = [
   {
     id: 'cuda',
     label: '02 · OpenMP & CUDA',
+    shortTab: 'OpenMP & CUDA',
     title: 'Speeding Up C++ with OpenMP & CUDA',
     tag: 'C++ · Parallel Computing',
     body: 'In the Lyrebird Optimization project, adding OpenMP threads to sequential C++ loops gave a modest 1.13x speedup because thread sync overhead showed up on smaller loops. Moving candidate evaluations onto CUDA GPU kernels ran hundreds of positions together across threads—reaching a 14x speedup across 10 benchmark functions.',
@@ -52,6 +55,7 @@ Benchmarks      : 10 standard optimization functions`,
   {
     id: 'rag-actions',
     label: '03 · RAG to Actions',
+    shortTab: 'RAG + Actions',
     title: 'Connecting RAG to Real Actions',
     tag: 'LangGraph · ChromaDB · Calendly',
     body: 'Answering questions with ChromaDB retrieval is helpful, but users also want to finish a task—like booking a meeting. By pairing semantic search with GPT intent detection inside a LangGraph workflow, the assistant decides smoothly whether to answer from documents, score lead intent, or trigger a real Calendly booking slot.',
@@ -117,9 +121,35 @@ export function ChapterFiveFolio({
           </h1>
         </header>
 
+        {/* ================= MOBILE (<768px): Horizontally Scrollable Pill Tabs ================= */}
+        <div
+          data-no-chapter-swipe
+          className="no-scrollbar relative z-10 flex gap-2 overflow-x-auto border-b border-[var(--gold-hairline)]/60 px-4 py-3 md:hidden"
+        >
+          {MARGIN_NOTES.map((note) => {
+            const isActive = note.id === activeNote.id;
+            return (
+              <button
+                key={`pill-${note.id}`}
+                type="button"
+                onClick={() => setSelectedId(note.id)}
+                aria-pressed={isActive}
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[11px] font-semibold tracking-[0.04em] transition-colors cursor-pointer ${
+                  isActive
+                    ? 'border-[var(--wax-accent)] bg-[var(--wax-accent)] text-[#f6e8cf]'
+                    : 'border-[var(--gold-accent)]/75 bg-[var(--parchment-light)]/50 text-[var(--ink-primary)]'
+                }`}
+                style={{ fontFamily: 'var(--font-mono)' }}
+              >
+                {note.shortTab}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[310px_28px_1fr]">
-          {/* Left Tabs */}
-          <aside className="flex flex-col justify-between p-6 sm:p-8 lg:p-8 lg:pr-5">
+          {/* Left Tabs (Desktop/Tablet `md:`+) */}
+          <aside className="hidden md:flex flex-col justify-between p-6 sm:p-8 lg:p-8 lg:pr-5">
             <div className="space-y-3">
               <p
                 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--wax-accent)]"
@@ -184,7 +214,7 @@ export function ChapterFiveFolio({
           />
 
           {/* Right Note Detail + Snippet */}
-          <section className="flex flex-col justify-between p-6 sm:p-8 lg:p-8 lg:pl-6">
+          <section className="flex min-w-0 flex-col justify-between p-5 md:p-8 lg:p-8 lg:pl-6">
             <motion.div
               key={activeNote.id}
               initial={prefersReduced ? false : { opacity: 0, y: 5 }}
@@ -267,7 +297,7 @@ export function ChapterFiveFolio({
               <button
                 type="button"
                 onClick={() => setShift(CIPHER_SHIFT)}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--gold-hairline)] px-3 py-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-[var(--gold-hairline)] px-3.5 py-2 text-[10.5px] font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:border-[var(--wax-accent)] hover:bg-[var(--wax-accent)] hover:text-[#f6e8cf] md:min-h-0 md:px-3 md:py-1.5 cursor-pointer"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 <LockOpen className="h-3 w-3" />
@@ -310,7 +340,7 @@ export function ChapterFiveFolio({
                     value={shift}
                     onChange={(e) => setShift(Number(e.target.value))}
                     aria-label="Caesar cipher shift from 0 to 25"
-                    className="mt-2.5 h-1.5 w-full cursor-pointer accent-[#B49355]"
+                    className="cipher-slider mt-3 w-full cursor-pointer md:h-1.5 md:accent-[#B49355]"
                   />
 
                   <p

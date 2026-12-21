@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   ALL_SKILLS,
   SKILL_CATEGORIES,
@@ -17,7 +17,7 @@ interface ChapterTwoFolioProps {
   onNavigate: (chapterId: ChapterId) => void;
 }
 
-/** Chapter II — Skills ("Tools of the Craft"). */
+/** Chapter II — Skills ("Tools of the Craft"). Desktop unchanged; mobile uses collapsible accordions. */
 export function ChapterTwoFolio({
   prevTarget,
   nextTarget,
@@ -25,6 +25,13 @@ export function ChapterTwoFolio({
 }: ChapterTwoFolioProps) {
   const prefersReduced = useReducedMotion();
   const [selectedSkillId, setSelectedSkillId] = useState<string>('cuda');
+  const [openAccordion, setOpenAccordion] = useState<SkillCategoryId | null>('languages');
+  const [mobileSelectedByCat, setMobileSelectedByCat] = useState<Record<SkillCategoryId, string>>({
+    languages: 'cpp',
+    'ai-ml': 'pytorch',
+    'backend-db': 'fastapi',
+    'systems-tools': 'cuda',
+  });
   const [hoveredCategory, setHoveredCategory] = useState<SkillCategoryId | null>(null);
   const [spinCounts, setSpinCounts] = useState<Record<SkillCategoryId, number>>({
     languages: 0,
@@ -42,7 +49,7 @@ export function ChapterTwoFolio({
     setSpinCounts((prev) => ({ ...prev, [id]: prev[id] + 1 }));
   };
 
-  const renderSection = (category: SkillCategory) => {
+  const renderDesktopSection = (category: SkillCategory) => {
     const isHovered = hoveredCategory === category.id;
     return (
       <div
@@ -115,7 +122,7 @@ export function ChapterTwoFolio({
         <CornerFlourish position="br" className="hidden sm:block absolute bottom-3.5 right-3.5 z-10 h-6 w-6" />
 
         {/* Header */}
-        <header className="relative z-10 border-b border-[var(--gold-hairline)]/65 px-6 pt-6 pb-4 sm:px-9 sm:pt-8 lg:px-11">
+        <header className="relative z-10 border-b border-[var(--gold-hairline)]/65 px-5 pt-5 pb-4 md:px-9 md:pt-8 lg:px-11">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p
@@ -131,19 +138,149 @@ export function ChapterTwoFolio({
                 Tools of the Craft
               </h1>
             </div>
-            <p className="text-[15px] italic text-[var(--ink-muted)]">
-              Hover or click any skill to see how I've used it.
+            <p className="text-[14.5px] italic text-[var(--ink-muted)] md:text-[15px]">
+              <span className="md:hidden">Tap any section or skill to inspect.</span>
+              <span className="hidden md:inline">Hover or click any skill to see how I've used it.</span>
             </p>
           </div>
         </header>
 
-        {/* 4 Neat Gold-Bordered Sections */}
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_28px_1fr]">
+        {/* ================= MOBILE (<768px): 4 Collapsible Accordion Cards ================= */}
+        <div className="relative z-10 space-y-3 p-4 md:hidden">
+          {SKILL_CATEGORIES.map((category) => {
+            const isOpen = openAccordion === category.id;
+            const catSelectedId = mobileSelectedByCat[category.id];
+            const catSelected =
+              category.skills.find((s) => s.id === catSelectedId) ?? category.skills[0];
+
+            return (
+              <div
+                key={`mobile-${category.id}`}
+                className="overflow-hidden rounded-[4px] border border-[var(--gold-accent)]/80 bg-[var(--parchment-light)]/25"
+              >
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenAccordion(isOpen ? null : category.id);
+                      spinGear(category.id);
+                    }}
+                    aria-expanded={isOpen}
+                    className="flex min-h-[44px] flex-1 items-center gap-3 text-left cursor-pointer"
+                  >
+                    <BrassGearEmblem
+                      isSpinning={isOpen}
+                      rotationCount={spinCounts[category.id]}
+                      label={category.title}
+                      onActivate={() => {
+                        setOpenAccordion(isOpen ? null : category.id);
+                        spinGear(category.id);
+                      }}
+                    />
+                    <div className="min-w-0">
+                      <span
+                        className="block text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[var(--forest-accent)]"
+                        style={{ fontFamily: 'var(--font-mono)' }}
+                      >
+                        Section {category.roman} · {category.skills.length} skills
+                      </span>
+                      <h2
+                        className="truncate text-[17px] font-semibold tracking-[0.04em] text-[var(--ink-primary)]"
+                        style={{ fontFamily: 'var(--font-display)' }}
+                      >
+                        {category.title}
+                      </h2>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenAccordion(isOpen ? null : category.id);
+                      spinGear(category.id);
+                    }}
+                    aria-label={isOpen ? `Collapse ${category.title}` : `Expand ${category.title}`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--ink-primary)] cursor-pointer"
+                  >
+                    <ChevronDown
+                      className={`h-5 w-5 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[var(--wax-accent)]' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: 'easeOut' }}
+                      className="overflow-hidden border-t border-[var(--gold-hairline)]/60"
+                    >
+                      <div className="flex flex-wrap gap-2 p-3.5">
+                        {category.skills.map((skill) => {
+                          const isSelected = skill.id === catSelected.id;
+                          return (
+                            <button
+                              key={`m-${skill.id}`}
+                              type="button"
+                              onClick={() => {
+                                setMobileSelectedByCat((prev) => ({
+                                  ...prev,
+                                  [category.id]: skill.id,
+                                }));
+                                setSelectedSkillId(skill.id);
+                                spinGear(category.id);
+                              }}
+                              aria-pressed={isSelected}
+                              className={`min-h-[44px] rounded-full border px-3.5 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-[#C9A968] bg-[#B49355]/30 text-[var(--ink-primary)] shadow-[0_0_0_1px_var(--gold-accent)]'
+                                  : 'border-[var(--gold-accent)]/70 bg-[var(--parchment-light)]/55 text-[var(--ink-primary)]'
+                              }`}
+                              style={{ fontFamily: 'var(--font-mono)' }}
+                            >
+                              {skill.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Pinned Selected Skill strip at bottom of accordion card */}
+                      <motion.div
+                        key={catSelected.id}
+                        initial={prefersReduced ? false : { opacity: 0, y: 2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.16 }}
+                        className="border-t border-[var(--gold-accent)]/55 bg-[var(--gold-soft)]/60 px-3.5 py-3"
+                      >
+                        <p
+                          className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--wax-accent)]"
+                          style={{ fontFamily: 'var(--font-mono)' }}
+                        >
+                          Selected Skill · {catSelected.name}
+                        </p>
+                        <p className="mt-1 text-[15px] leading-snug text-[var(--ink-primary)]">
+                          {catSelected.note}
+                        </p>
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ================= DESKTOP (`md:` and above): 100% UNCHANGED ================= */}
+        <div className="hidden md:grid relative z-10 grid-cols-1 lg:grid-cols-[1fr_28px_1fr]">
           <section
             aria-label="Languages and AI skills"
             className="flex flex-col gap-5 p-6 sm:p-8 lg:p-9 lg:pr-6"
           >
-            {leftCategories.map(renderSection)}
+            {leftCategories.map(renderDesktopSection)}
           </section>
 
           <div className="hidden lg:block folio-spine-gutter relative" aria-hidden="true">
@@ -156,21 +293,17 @@ export function ChapterTwoFolio({
               ))}
             </div>
           </div>
-          <div
-            aria-hidden="true"
-            className="mx-6 h-px bg-gradient-to-r from-transparent via-[var(--gold-hairline)] to-transparent lg:hidden"
-          />
 
           <section
             aria-label="Backend, databases, systems and tools"
             className="flex flex-col gap-5 p-6 sm:p-8 lg:p-9 lg:pl-6"
           >
-            {rightCategories.map(renderSection)}
+            {rightCategories.map(renderDesktopSection)}
           </section>
         </div>
 
-        {/* Short 1-Line Usage Note Bar */}
-        <div className="relative z-10 px-6 pb-8 sm:px-8 lg:px-11 lg:pb-10">
+        {/* Desktop Short 1-Line Usage Note Bar */}
+        <div className="hidden md:block relative z-10 px-6 pb-8 sm:px-8 lg:px-11 lg:pb-10">
           <EngravedDivider className="mb-4" />
           <motion.div
             key={activeSkill.id}
@@ -214,7 +347,7 @@ export function ChapterTwoFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Previous: ${prevTarget.label}`}
             title={`Previous: ${prevTarget.label}`}
-            className="corner-curl-prev no-print absolute bottom-0 left-0 z-20 flex h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
+            className="corner-curl-prev no-print hidden md:flex absolute bottom-0 left-0 z-20 h-12 w-12 items-end justify-start p-1.5 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
@@ -226,7 +359,7 @@ export function ChapterTwoFolio({
             whileHover={prefersReduced ? undefined : { scale: 1.15 }}
             aria-label={`Next: ${nextTarget.label}`}
             title={`Next: ${nextTarget.label}`}
-            className="corner-curl-next no-print absolute right-0 bottom-0 z-20 flex h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
+            className="corner-curl-next no-print hidden md:flex absolute right-0 bottom-0 z-20 h-12 w-12 items-end justify-end p-1.5 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-primary)] opacity-80" />
           </motion.button>
