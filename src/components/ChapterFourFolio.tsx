@@ -30,7 +30,7 @@ const ACHIEVEMENTS = [
     title: 'LeetCode',
     detail: '400+ DSA Problems Solved',
     tag: 'Profile',
-    href: 'https://leetcode.com/satyankshekhar',
+    href: 'https://leetcode.com/u/satyank_shekhar',
   },
   {
     id: 'codechef',
