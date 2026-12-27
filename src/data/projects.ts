@@ -44,7 +44,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Markdown', sub: 'Report' },
     ],
     flowNote: 'FastAPI REST service + CLI sharing one modular multi-agent core.',
-    githubUrl: GITHUB_URL,
+    githubUrl: 'https://github.com/satyankshekhar/autonomous-research-assistant',
   },
   {
     id: 'agentic-rag',
@@ -68,7 +68,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Calendly API', sub: 'Auto book' },
     ],
     flowNote: 'Flask backend managing multi-turn memory, lead scoring, and live slots.',
-    githubUrl: GITHUB_URL,
+    githubUrl: 'https://github.com/satyankshekhar/Autonomous-Agentic-RAG-Scheduling-System',
   },
   {
     id: 'weed-detection',
@@ -92,7 +92,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Output', sub: 'Weed regions' },
     ],
     flowNote: 'PyTorch pipeline comparing detection speed and segmentation detail.',
-    githubUrl: GITHUB_URL,
+    githubUrl: 'https://github.com/satyankshekhar/weed_detection_in_potato_field',
   },
   {
     id: 'parallel-loa',
@@ -116,7 +116,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Benchmarks', sub: '10 functions' },
     ],
     flowNote: 'GPU parallelization over population candidates delivered the 14x gain.',
-    githubUrl: GITHUB_URL,
+    githubUrl: 'https://github.com/satyankshekhar/lyrebird_optimization_algorithm',
   },
   {
     id: 'space-shuttle',
@@ -140,6 +140,6 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Render', sub: 'Browser frame' },
     ],
     flowNote: 'Built in plain HTML, CSS, and JavaScript with zero external libraries.',
-    githubUrl: GITHUB_URL,
+    githubUrl: 'https://github.com/satyankshekhar/spaceshuttle',
   },
 ];
