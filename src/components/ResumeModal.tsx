@@ -172,7 +172,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                     </div>
                   </div>
                   <div className="text-[12px] text-[#4D3D2F]" style={{ fontFamily: 'var(--font-mono)' }}>
-                    Shivam Residential Public School: Intermediate (XII, CBSE, 2021) — 80.8% · Matriculation (X, CBSE, 2019) — 91.1%
+                    Shivam Residential Public School: Intermediate (XII, CBSE, 2021) — 80.8% · Shivam Convent: Matriculation (X, CBSE, 2019) — 91.1%
                   </div>
                 </div>
               </ResumeSection>

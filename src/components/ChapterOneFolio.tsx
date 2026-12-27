@@ -35,7 +35,7 @@ const EDUCATION_TIMELINE = [
   {
     years: '2019',
     degree: 'Class X (CBSE)',
-    school: 'Shivam Residential Public School',
+    school: 'Shivam Convent',
     score: '91.1%',
     current: false,
   },
